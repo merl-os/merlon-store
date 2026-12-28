@@ -72,6 +72,10 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/%{name}
 %{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
+%dir %{_datadir}/systemd/user/graphical-session.target.wants
+%{_datadir}/systemd/user/graphical-session.target.wants/%{name}-updates.timer
+%{_datadir}/systemd/user/%{name}-updates.service
+%{_datadir}/systemd/user/%{name}-updates.timer
 %dir %{_datadir}/licenses/%{name}
 %license %{_datadir}/licenses/%{name}/LICENSE
 

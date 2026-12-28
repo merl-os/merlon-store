@@ -56,6 +56,11 @@ case "${cmd}" in
       fi
       echo "${prefix}/${file}"
     done
+    # systemd starts the program with its full path, and that path was not known at build time.
+    service="${prefix}/share/systemd/user/appstore-updates.service"
+    [[ "${cmd}" == uninstall ]] || sed -i "s,^ExecStart=[^ ]*,ExecStart=${prefix}/bin/appstore," "${service}"
+    # So that systemd learns about the timer that looks for updates; this does not start it.
+    [[ "${prefix}" != "${HOME}/.local" ]] || systemctl --user daemon-reload
     ;;
   rpm)
     # Builds separately, from a copy of the files, and runs the tests. The result is in build/rpm/RPMS.

@@ -865,3 +865,23 @@ msgstr "¿Desinstalar %1?"
 msgctxt "@info:status %1 is Flathub or FlatPark, %2 the error"
 msgid "The applications of %1 could not be downloaded: %2"
 msgstr "No se han podido descargar las aplicaciones de %1: %2"
+
+msgctxt "@action:button opens the library"
+msgid "See updates"
+msgstr "Ver actualizaciones"
+
+msgctxt "@info %2 is a list of applications"
+msgid "%2 and one more"
+msgid_plural "%2 and %1 more"
+msgstr[0] "%2 y otra más"
+msgstr[1] "%2 y %1 más"
+
+msgctxt "@info:shell"
+msgid "Look for updates, say it in a notification if there are any, and quit"
+msgstr "Buscar actualizaciones, avisar en una notificación si las hay y salir"
+
+msgctxt "@title:window notification"
+msgid "There is an update"
+msgid_plural "There are %1 updates"
+msgstr[0] "Hay una actualización"
+msgstr[1] "Hay %1 actualizaciones"

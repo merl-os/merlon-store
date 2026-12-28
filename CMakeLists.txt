@@ -32,4 +32,14 @@ install(FILES data/appstore.desktop DESTINATION ${KDE_INSTALL_APPDIR})
 install(FILES data/appstore.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
 install(FILES data/remotes/flathub.flatpakrepo data/remotes/flatpark.flatpakrepo DESTINATION ${KDE_INSTALL_DATADIR}/appstore/remotes)
 
+configure_file(data/systemd/appstore-updates.service.in appstore-updates.service @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/appstore-updates.service data/systemd/appstore-updates.timer DESTINATION ${KDE_INSTALL_DATADIR}/systemd/user)
+# In share and not in lib because that is also where systemd looks in the folder of a user. It is asked
+# for by the session itself, without anybody having to turn it on.
+install(CODE "
+    set(wants \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${KDE_INSTALL_DATADIR}/systemd/user/graphical-session.target.wants\")
+    file(MAKE_DIRECTORY \"\${wants}\")
+    file(CREATE_LINK ../appstore-updates.timer \"\${wants}/appstore-updates.timer\" SYMBOLIC)
+")
+
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

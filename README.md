@@ -20,7 +20,8 @@ KDE Frameworks 6, straight on top of libflatpak.
 - **System.** RPM packages, apart from the rest because they work in another way: they change the system. You choose
   several, they are applied together with `rpm-ostree`, and they are used after restarting. It is only shown where there
   is `rpm-ostree`.
-- **Library.** What is installed, what is being downloaded and what has a new version.
+- **Library.** What is installed, what is being downloaded and what has a new version. A notification says so once a day,
+  also with the store closed.
 - **Settings.** Light, dark or system theme, installing for all the accounts, and which sources are used.
 
 Applications are installed for the account that asks for them, so no password is needed. When one is removed, so are the
@@ -69,7 +70,6 @@ binary of each developer. The “Verified” badge is only for what Flathub has 
   the real one.
 - Installing for all the accounts, which asks for the password, has not been tested.
 - You can read ratings, but not write reviews.
-- There is no notification when there are updates: the number is on the Library button, when the store is open.
 
 ## Licence
 

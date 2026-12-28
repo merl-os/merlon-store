@@ -14,3 +14,5 @@ Keywords=program;software;store;install;uninstall;remove;update;flatpak;flathub;
 Keywords[es]=programa;software;tienda;instalar;desinstalar;quitar;actualizar;flatpak;flathub;flatpark;rpm;paquete;
 StartupNotify=true
 SingleMainWindow=true
+# So that its notifications can be chosen in the settings.
+X-GNOME-UsesNotifications=true

@@ -42,18 +42,6 @@ public:
 private:
     const QString m_folder;
 };
-
-/** Those that this account has to have, wherever the program is installed. */
-QStringList remoteFiles()
-{
-    QStringList files;
-    for (const QString &name : {u"flathub"_s, u"flatpark"_s}) {
-        const QString file = QStandardPaths::locate(QStandardPaths::GenericDataLocation, "appstore/remotes/"_L1 + name + ".flatpakrepo"_L1);
-        const QString build = QCoreApplication::applicationDirPath() + "/../../data/remotes/"_L1 + name + ".flatpakrepo"_L1;
-        files.append(file.isEmpty() ? build : file);
-    }
-    return files;
-}
 }
 
 Application::Application(QObject *parent)
@@ -92,6 +80,17 @@ bool Application::load()
     }
     m_library.start(remoteFiles());
     return true;
+}
+
+QStringList Application::remoteFiles()
+{
+    QStringList files;
+    for (const QString &name : {u"flathub"_s, u"flatpark"_s}) {
+        const QString file = QStandardPaths::locate(QStandardPaths::GenericDataLocation, "appstore/remotes/"_L1 + name + ".flatpakrepo"_L1);
+        const QString build = QCoreApplication::applicationDirPath() + "/../../data/remotes/"_L1 + name + ".flatpakrepo"_L1;
+        files.append(file.isEmpty() ? build : file);
+    }
+    return files;
 }
 
 QQuickWindow *Application::window() const

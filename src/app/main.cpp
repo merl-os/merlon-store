@@ -1,4 +1,5 @@
 #include "application.h"
+#include "updatenotice.h"
 
 #include <KAboutData>
 #include <KCrash>
@@ -48,6 +49,7 @@ int main(int argc, char **argv)
         u"[page]"_s);
     parser.addOption({u"screenshot"_s, i18nc("@info:shell", "Save a picture of the window to a file and quit"), u"file"_s});
     parser.addOption({u"after"_s, i18nc("@info:shell", "Seconds to wait before the picture"), u"seconds"_s, u"8"_s});
+    parser.addOption({u"notify-updates"_s, i18nc("@info:shell", "Look for updates, say it in a notification if there are any, and quit")});
     parser.process(app);
     about.processCommandLine(&parser);
 
@@ -60,6 +62,13 @@ int main(int argc, char **argv)
         QTimer::singleShot(int(parser.value(u"after"_s).toDouble() * 1000), &app, [&] {
             QCoreApplication::exit(application.window()->grabWindow().save(parser.value(u"screenshot"_s)) ? 0 : 1);
         });
+        return app.exec();
+    }
+
+    if (parser.isSet(u"notify-updates"_s)) {
+        UpdateNotice notice;
+        QObject::connect(&notice, &UpdateNotice::finished, &app, &QCoreApplication::quit, Qt::QueuedConnection);
+        notice.start(Application::remoteFiles());
         return app.exec();
     }
 

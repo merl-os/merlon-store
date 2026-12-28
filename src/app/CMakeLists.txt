@@ -4,6 +4,7 @@ qt_add_library(appstore_ui STATIC
     application.cpp
     captionglyph.cpp
     settings.cpp
+    updatenotice.cpp
     windowframe.cpp
 )
 file(GLOB pages RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)

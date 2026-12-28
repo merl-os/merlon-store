@@ -32,6 +32,7 @@ packages of the system on the host**: it really changes them.
   - `Permissions`: the metadata of a Flatpak, in words that anybody understands.
 - `src/app`: `Application` ties everything together and hands it to QML as `org.appstore.core`; the `.qml` files are
   `org.appstore.ui`. Colours and sizes are in `Look.qml`. `Application::page()` is what understands addresses and files.
+- `UpdateNotice` (`appstore --notify-updates`) is what the timer of `data/systemd` starts, without a window.
 - What is the same as in the Task Manager (`TitleBar`, `CaptionButton`, `ResizeHandles`, `Dialog`, `windowframe`…) is a copy:
   a fix there probably goes here too.
 - `data/remotes`: the `.flatpakrepo` files of Flathub and FlatPark, with their keys.

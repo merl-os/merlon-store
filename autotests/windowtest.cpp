@@ -1,5 +1,6 @@
 #include "application.h"
 #include "fakerepository.h"
+#include "updatenotice.h"
 
 #include <KLocalizedString>
 #include <QApplication>
@@ -127,6 +128,21 @@ private Q_SLOTS:
         file.close();
         QCOMPARE(Application::page(path), u"app/org.kde.kate"_s);
         QCOMPARE(Application::page(QUrl::fromLocalFile(path).toString()), u"app/org.kde.kate"_s);
+    }
+
+    void updateNames()
+    {
+        const auto names = [](const QStringList &all) {
+            QVariantList updates;
+            for (const QString &name : all) {
+                updates.append(QVariantMap{{u"name"_s, name}});
+            }
+            return UpdateNotice::names(updates);
+        };
+        QCOMPARE(names({u"A"_s}), u"A"_s);
+        QCOMPARE(names({u"A"_s, u"B"_s, u"C"_s}), u"A, B, C"_s);
+        QCOMPARE(names({u"A"_s, u"B"_s, u"C"_s, u"D"_s}), u"A, B, C and one more"_s);
+        QCOMPARE(names({u"A"_s, u"B"_s, u"C"_s, u"D"_s, u"E"_s}), u"A, B, C and 2 more"_s);
     }
 
     void pages_data()

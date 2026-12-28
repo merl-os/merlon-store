@@ -29,6 +29,8 @@ public:
 
     /** What an address such as "appstream:org.kde.kate" or a .flatpakref file asks for: "app/org.kde.kate". */
     static QString page(const QString &argument);
+    /** The .flatpakrepo files of the remotes that every account has, wherever the program is installed. */
+    static QStringList remoteFiles();
 
 private:
     const QString m_cache;

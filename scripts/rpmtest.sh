@@ -36,6 +36,7 @@ check "dependencies and conflicts with this system" "" \
 check "install and remove in a container" "" "$(podman run --rm --network=none -v "${ROOT}/build/rpm/RPMS:/rpms:ro,z" "${IMAGE}" bash -c '
   rpm -i --nodeps --nosignature $(ls /rpms/*/*.rpm | grep -v -e -debug) 2>&1
   rpm -V --nodeps appstore
+  systemd-analyze --user verify --man=no /usr/share/systemd/user/appstore-updates.timer 2>&1 | grep -i appstore
   rpm -e appstore 2>&1
   ls -d /usr/bin/appstore /usr/share/appstore 2>/dev/null' || true)"
 exit "${failed}"

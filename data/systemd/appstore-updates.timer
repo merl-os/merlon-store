@@ -1,0 +1,11 @@
+[Unit]
+Description=Look for updates of the applications every day
+PartOf=graphical-session.target
+
+[Timer]
+OnActiveSec=5min
+OnUnitInactiveSec=1d
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=graphical-session.target
