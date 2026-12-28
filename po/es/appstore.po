@@ -1,0 +1,859 @@
+# Spanish translation of the Store, kept by hand (autotests/translations.py checks it).
+msgid ""
+msgstr ""
+"Project-Id-Version: appstore\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "@action:button"
+msgid "Add"
+msgstr "Añadir"
+
+msgctxt "@action:button"
+msgid "Apply"
+msgstr "Aplicar"
+
+msgctxt "@action:button"
+msgid "Back"
+msgstr "Atrás"
+
+msgctxt "@action:button"
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgctxt "@action:button"
+msgid "Clear the finished ones"
+msgstr "Borrar los terminados"
+
+msgctxt "@action:button"
+msgid "Clear the search"
+msgstr "Borrar la búsqueda"
+
+msgctxt "@action:button"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "@action:button"
+msgid "Discard"
+msgstr "Descartar"
+
+msgctxt "@action:button"
+msgid "Get updates"
+msgstr "Buscar actualizaciones"
+
+msgctxt "@action:button"
+msgid "Install"
+msgstr "Instalar"
+
+msgctxt "@action:button"
+msgid "Next"
+msgstr "Siguiente"
+
+msgctxt "@action:button"
+msgid "Open"
+msgstr "Abrir"
+
+msgctxt "@action:button"
+msgid "Previous"
+msgstr "Anterior"
+
+msgctxt "@action:button"
+msgid "Remove"
+msgstr "Quitar"
+
+msgctxt "@action:button"
+msgid "Restart…"
+msgstr "Reiniciar…"
+
+msgctxt "@action:button"
+msgid "See details"
+msgstr "Ver detalles"
+
+msgctxt "@action:button"
+msgid "See the picture"
+msgstr "Ver la imagen"
+
+msgctxt "@action:button"
+msgid "Show less"
+msgstr "Mostrar menos"
+
+msgctxt "@action:button"
+msgid "Show more"
+msgstr "Mostrar más"
+
+msgctxt "@action:button"
+msgid "Try again"
+msgstr "Reintentar"
+
+msgctxt "@action:button"
+msgid "Undo"
+msgstr "Deshacer"
+
+msgctxt "@action:button"
+msgid "Uninstall"
+msgstr "Desinstalar"
+
+msgctxt "@action:button"
+msgid "Update"
+msgstr "Actualizar"
+
+msgctxt "@action:button"
+msgid "Update all"
+msgstr "Actualizar todo"
+
+msgctxt "@action:button %1 is what is searched"
+msgid "Search “%1” in the packages of the system"
+msgstr "Buscar «%1» en los paquetes del sistema"
+
+msgctxt "@action:button link"
+msgid "Donate"
+msgstr "Donar"
+
+msgctxt "@action:button link"
+msgid "Help"
+msgstr "Ayuda"
+
+msgctxt "@action:button link"
+msgid "Report a problem"
+msgstr "Informar de un problema"
+
+msgctxt "@action:button link"
+msgid "Source code"
+msgstr "Código fuente"
+
+msgctxt "@action:button link"
+msgid "Website"
+msgstr "Sitio web"
+
+msgctxt "@action:button short"
+msgid "Get"
+msgstr "Obtener"
+
+msgctxt "@action:button window"
+msgid "Close"
+msgstr "Cerrar"
+
+msgctxt "@action:button window"
+msgid "Maximize"
+msgstr "Maximizar"
+
+msgctxt "@action:button window"
+msgid "Minimize"
+msgstr "Minimizar"
+
+msgctxt "@action:button window"
+msgid "Restore"
+msgstr "Restaurar"
+
+msgctxt "@info"
+msgid "%1 change chosen"
+msgid_plural "%1 changes chosen"
+msgstr[0] "%1 cambio elegido"
+msgstr[1] "%1 cambios elegidos"
+
+msgctxt "@info"
+msgid "%1 result"
+msgid_plural "%1 results"
+msgstr[0] "%1 resultado"
+msgstr[1] "%1 resultados"
+
+msgctxt "@info"
+msgid "A new version of the system will be prepared with these changes. It takes a few minutes, you can go on working, and it is used the next time that you restart."
+msgstr "Se preparará una versión nueva del sistema con estos cambios. Tarda unos minutos, puede seguir trabajando y se usará la próxima vez que reinicie."
+
+msgctxt "@info"
+msgid "Download of up to %1"
+msgstr "Descarga de hasta %1"
+
+msgctxt "@info"
+msgid "FlatPark downloads each application from the servers of its developer and checks that it is the one that was reviewed. It has fewer requirements than Flathub, and many of its packages are not made by the developers: look at the permissions before installing."
+msgstr "FlatPark descarga cada aplicación de los servidores de su desarrollador y comprueba que es la que se revisó. Pide menos requisitos que Flathub y muchos de sus paquetes no los hacen los desarrolladores: mire los permisos antes de instalar."
+
+msgctxt "@info"
+msgid "Flatpak is not available on this computer"
+msgstr "Flatpak no está disponible en este equipo"
+
+msgctxt "@info"
+msgid "For everyone"
+msgstr "Para todos"
+
+msgctxt "@info"
+msgid "Nothing: the system is as it came."
+msgstr "Nada: el sistema está como vino."
+
+msgctxt "@info"
+msgid "Official versions of the developers, packaged by the community. Not related to Flathub"
+msgstr "Versiones oficiales de los desarrolladores, empaquetadas por la comunidad. Sin relación con Flathub"
+
+msgctxt "@info"
+msgid "Official versions that their developers publish for Linux, packaged by the community"
+msgstr "Versiones oficiales que sus desarrolladores publican para Linux, empaquetadas por la comunidad"
+
+msgctxt "@info"
+msgid "RPM packages from the repositories of the system, for what cannot work as an app"
+msgstr "Paquetes RPM de los repositorios del sistema, para lo que no puede funcionar como aplicación"
+
+msgctxt "@info"
+msgid "Select which app theme to display"
+msgstr "Seleccione qué tema de la aplicación mostrar"
+
+msgctxt "@info"
+msgid "Shells and tools that are used from any terminal"
+msgstr "Intérpretes y herramientas que se usan desde cualquier terminal"
+
+msgctxt "@info"
+msgid "The apps that you install will be here."
+msgstr "Aquí estarán las aplicaciones que instale."
+
+msgctxt "@info"
+msgid "The apps will be there for all the accounts of the computer, and may ask for the administrator password. It needs the source to be added for the whole computer too."
+msgstr "Las aplicaciones estarán en todas las cuentas del equipo y puede que pidan la contraseña de administrador. Hace falta que el origen también esté añadido para todo el equipo."
+
+msgctxt "@info"
+msgid "The best 80 results"
+msgstr "Los 80 mejores resultados"
+
+msgctxt "@info"
+msgid "The catalogue could not be downloaded. Check the network connection."
+msgstr "No se ha podido descargar el catálogo. Compruebe la conexión de red."
+
+msgctxt "@info"
+msgid "The current version is kept, to go back if something goes wrong"
+msgstr "La versión actual se conserva, para volver a ella si algo va mal"
+
+msgctxt "@info"
+msgid "The last ones to arrive on Flathub"
+msgstr "Las últimas en llegar a Flathub"
+
+msgctxt "@info"
+msgid "The main store of Linux applications"
+msgstr "La principal tienda de aplicaciones de Linux"
+
+msgctxt "@info"
+msgid "The most installed ones this month"
+msgstr "Las más instaladas este mes"
+
+msgctxt "@info"
+msgid "The recommendations come from flathub.org and the ratings from odrs.gnome.org. They are only asked for their lists: what you search or install is not sent to them."
+msgstr "Las recomendaciones vienen de flathub.org y las valoraciones de odrs.gnome.org. Solo se les piden sus listas: no se les envía lo que busca o instala."
+
+msgctxt "@info"
+msgid "These packages become part of the operating system: they are not isolated, they are used after restarting, and each one makes system updates slower. If what you are looking for is an app, install it from Apps."
+msgstr "Estos paquetes pasan a formar parte del sistema operativo: no están aislados, se usan después de reiniciar y cada uno hace más lentas las actualizaciones del sistema. Si lo que busca es una aplicación, instálela desde Aplicaciones."
+
+msgctxt "@info"
+msgid "They look at the network from inside the system"
+msgstr "Miran la red desde dentro del sistema"
+
+msgctxt "@info"
+msgid "They need services of the system"
+msgstr "Necesitan servicios del sistema"
+
+msgctxt "@info"
+msgid "Unknown developer"
+msgstr "Desarrollador desconocido"
+
+msgctxt "@info"
+msgid "What it can reach outside its sandbox"
+msgstr "A qué puede llegar fuera de su aislamiento"
+
+msgctxt "@info"
+msgid "What more and more people install"
+msgstr "Lo que cada vez instala más gente"
+
+msgctxt "@info"
+msgid "What some hardware needs to work"
+msgstr "Lo que algún hardware necesita para funcionar"
+
+msgctxt "@info"
+msgid "Your documents stay where they are."
+msgstr "Sus documentos se quedan donde están."
+
+msgctxt "@info %1 is a size"
+msgid "Used by several apps  ·  %1"
+msgstr "Los usan varias aplicaciones  ·  %1"
+
+msgctxt "@info %1 is a time"
+msgid "Checked: %1"
+msgstr "Comprobado: %1"
+
+msgctxt "@info %1 is how many people have voted"
+msgid "(%1)"
+msgstr "(%1)"
+
+msgctxt "@info %1 is the identifier of an application"
+msgid "“%1” is not in any of the catalogues."
+msgstr "«%1» no está en ninguno de los catálogos."
+
+msgctxt "@info %1 is what went wrong"
+msgid "The repositories could not be read. %1"
+msgstr "No se han podido leer los repositorios. %1"
+
+msgctxt "@info %1 is what went wrong"
+msgid "The updates could not be checked: %1"
+msgstr "No se han podido comprobar las actualizaciones: %1"
+
+msgctxt "@info folder"
+msgid "Desktop"
+msgstr "Escritorio"
+
+msgctxt "@info folder"
+msgid "Documents"
+msgstr "Documentos"
+
+msgctxt "@info folder"
+msgid "Downloads"
+msgstr "Descargas"
+
+msgctxt "@info folder"
+msgid "Music"
+msgstr "Música"
+
+msgctxt "@info folder"
+msgid "Pictures"
+msgstr "Imágenes"
+
+msgctxt "@info folder"
+msgid "Videos"
+msgstr "Vídeos"
+
+msgctxt "@info kind of application"
+msgid "App"
+msgstr "Aplicación"
+
+msgctxt "@info kind of application"
+msgid "Game"
+msgstr "Juego"
+
+msgctxt "@info licence"
+msgid "Proprietary"
+msgstr "Propietaria"
+
+msgctxt "@info over the name of an application"
+msgid "App of the day"
+msgstr "Aplicación del día"
+
+msgctxt "@info over the name of an application"
+msgid "Chosen this week"
+msgstr "Elegida esta semana"
+
+msgctxt "@info permission"
+msgid "It can connect to the Internet and to your local network"
+msgstr "Puede conectarse a Internet y a su red local"
+
+msgctxt "@info permission"
+msgid "It can play sound, and use the microphone"
+msgstr "Puede reproducir sonido y usar el micrófono"
+
+msgctxt "@info permission"
+msgid "It can read them, but not change them"
+msgstr "Puede leerlos, pero no cambiarlos"
+
+msgctxt "@info permission"
+msgid "It can read, change and delete them"
+msgstr "Puede leerlos, cambiarlos y eliminarlos"
+
+msgctxt "@info permission"
+msgid "It can run any program of the computer, as if it were not isolated"
+msgstr "Puede ejecutar cualquier programa del equipo, como si no estuviera aislada"
+
+msgctxt "@info permission"
+msgid "It can talk to any program and service of the computer"
+msgstr "Puede hablar con cualquier programa y servicio del equipo"
+
+msgctxt "@info permission"
+msgid "It cannot connect to anything"
+msgstr "No puede conectarse a nada"
+
+msgctxt "@info permission"
+msgid "It uses X11, where programs can see what is typed in other X11 programs"
+msgstr "Usa X11, donde los programas pueden ver lo que se escribe en otros programas de X11"
+
+msgctxt "@info permission"
+msgid "Only to those that you open with it"
+msgstr "Solo a los que abra con ella"
+
+msgctxt "@info permission"
+msgid "Such as cameras, controllers and USB keys"
+msgstr "Como cámaras, mandos y llaves USB"
+
+msgctxt "@info:placeholder"
+msgid "Search apps and games"
+msgstr "Buscar aplicaciones y juegos"
+
+msgctxt "@info:placeholder"
+msgid "Search in your library"
+msgstr "Buscar en su biblioteca"
+
+msgctxt "@info:placeholder"
+msgid "Search packages by name or by what they do"
+msgstr "Busque paquetes por su nombre o por lo que hacen"
+
+msgctxt "@info:progress"
+msgid "Downloading the catalogue of applications…"
+msgstr "Descargando el catálogo de aplicaciones…"
+
+msgctxt "@info:progress"
+msgid "Loading…"
+msgstr "Cargando…"
+
+msgctxt "@info:progress"
+msgid "Looking for updates…"
+msgstr "Buscando actualizaciones…"
+
+msgctxt "@info:progress"
+msgid "Preparing the new version of the system…"
+msgstr "Preparando la versión nueva del sistema…"
+
+msgctxt "@info:progress"
+msgid "Preparing…"
+msgstr "Preparando…"
+
+msgctxt "@info:progress"
+msgid "Reading the repositories…"
+msgstr "Leyendo los repositorios…"
+
+msgctxt "@info:progress"
+msgid "Uninstalling…"
+msgstr "Desinstalando…"
+
+msgctxt "@info:progress"
+msgid "Waiting…"
+msgstr "En espera…"
+
+msgctxt "@info:progress %1 is a percentage and %2 a size"
+msgid "%1% of %2"
+msgstr "%1 % de %2"
+
+msgctxt "@info:shell"
+msgid "Page to open: home, apps, games, system, library or settings; app/<id> or search/<text>; or the address of an application"
+msgstr "Página que se abre: home, apps, games, system, library o settings; app/<id> o search/<texto>; o la dirección de una aplicación"
+
+msgctxt "@info:shell"
+msgid "Save a picture of the window to a file and quit"
+msgstr "Guarda una imagen de la ventana en un archivo y sale"
+
+msgctxt "@info:shell"
+msgid "Seconds to wait before the picture"
+msgstr "Segundos de espera antes de la imagen"
+
+msgctxt "@info:status"
+msgid "After restarting"
+msgstr "Después de reiniciar"
+
+msgctxt "@info:status"
+msgid "Cancelled"
+msgstr "Cancelado"
+
+msgctxt "@info:status"
+msgid "Comes with the system"
+msgstr "Viene con el sistema"
+
+msgctxt "@info:status"
+msgid "Installed"
+msgstr "Instalado"
+
+msgctxt "@info:status"
+msgid "Restart to use the changes"
+msgstr "Reinicie para usar los cambios"
+
+msgctxt "@info:status"
+msgid "The system was not changed: %1"
+msgstr "El sistema no se ha cambiado: %1"
+
+msgctxt "@info:status"
+msgid "Uninstalled"
+msgstr "Desinstalado"
+
+msgctxt "@info:status"
+msgid "Updated"
+msgstr "Actualizado"
+
+msgctxt "@info:status"
+msgid "Will be installed"
+msgstr "Se instalará"
+
+msgctxt "@info:status"
+msgid "Will be removed"
+msgstr "Se quitará"
+
+msgctxt "@info:status"
+msgid "Your apps are up to date."
+msgstr "Sus aplicaciones están actualizadas."
+
+msgctxt "@info:status %1 is an application"
+msgid "%1: %2"
+msgstr "%1: %2"
+
+msgctxt "@info:tooltip"
+msgid "Verified: published by its developer"
+msgstr "Verificada: la publica su desarrollador"
+
+msgctxt "@info:tooltip %1 is a number from 1 to 5"
+msgid "%1 out of 5 stars"
+msgstr "%1 de 5 estrellas"
+
+msgctxt "@item what several applications use"
+msgid "Shared components"
+msgstr "Componentes compartidos"
+
+msgctxt "@item:inlistbox"
+msgid "All sources"
+msgstr "Todos los orígenes"
+
+msgctxt "@item:inlistbox %1 is Flathub or FlatPark"
+msgid "From %1"
+msgstr "De %1"
+
+msgctxt "@item:inlistbox order"
+msgid "Date"
+msgstr "Fecha"
+
+msgctxt "@item:inlistbox order"
+msgid "Most popular"
+msgstr "Más populares"
+
+msgctxt "@item:inlistbox order"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "@item:inlistbox order"
+msgid "Recently updated"
+msgstr "Recién actualizadas"
+
+msgctxt "@item:inlistbox order"
+msgid "Size"
+msgstr "Tamaño"
+
+msgctxt "@label"
+msgid "Developer"
+msgstr "Desarrollador"
+
+msgctxt "@label"
+msgid "Identifier"
+msgstr "Identificador"
+
+msgctxt "@label"
+msgid "License"
+msgstr "Licencia"
+
+msgctxt "@label"
+msgid "Size on disk"
+msgstr "Tamaño en disco"
+
+msgctxt "@label"
+msgid "Updated"
+msgstr "Actualizado"
+
+msgctxt "@label"
+msgid "Version"
+msgstr "Versión"
+
+msgctxt "@label where it comes from"
+msgid "Source"
+msgstr "Origen"
+
+msgctxt "@label:listbox"
+msgid "Order"
+msgstr "Orden"
+
+msgctxt "@label:listbox"
+msgid "Source"
+msgstr "Origen"
+
+msgctxt "@option:check"
+msgid "Also delete its settings and data"
+msgstr "Eliminar también su configuración y sus datos"
+
+msgctxt "@option:radio colours of the application"
+msgid "Dark"
+msgstr "Oscuro"
+
+msgctxt "@option:radio colours of the application"
+msgid "Light"
+msgstr "Claro"
+
+msgctxt "@option:radio colours of the application"
+msgid "Use system setting"
+msgstr "Usar la configuración del sistema"
+
+msgctxt "@option:radio every section"
+msgid "All"
+msgstr "Todo"
+
+msgctxt "@title %1 is what is searched"
+msgid "Results for “%1”"
+msgstr "Resultados de «%1»"
+
+msgctxt "@title application name"
+msgid "Store"
+msgstr "Tienda"
+
+msgctxt "@title page"
+msgid "Apps"
+msgstr "Aplicaciones"
+
+msgctxt "@title page"
+msgid "Games"
+msgstr "Juegos"
+
+msgctxt "@title page"
+msgid "Home"
+msgstr "Inicio"
+
+msgctxt "@title page"
+msgid "Settings"
+msgstr "Configuración"
+
+msgctxt "@title page"
+msgid "System packages"
+msgstr "Paquetes del sistema"
+
+msgctxt "@title page, packages of the operating system"
+msgid "System"
+msgstr "Sistema"
+
+msgctxt "@title page, what is installed and downloaded"
+msgid "Library"
+msgstr "Biblioteca"
+
+msgctxt "@title permission"
+msgid "All devices"
+msgstr "Todos los dispositivos"
+
+msgctxt "@title permission"
+msgid "All the services"
+msgstr "Todos los servicios"
+
+msgctxt "@title permission"
+msgid "All your files"
+msgstr "Todos sus archivos"
+
+msgctxt "@title permission"
+msgid "Leave the sandbox"
+msgstr "Salir del aislamiento"
+
+msgctxt "@title permission"
+msgid "Network"
+msgstr "Red"
+
+msgctxt "@title permission"
+msgid "No access to your files"
+msgstr "Sin acceso a sus archivos"
+
+msgctxt "@title permission"
+msgid "No network"
+msgstr "Sin red"
+
+msgctxt "@title permission"
+msgid "Old window system"
+msgstr "Sistema de ventanas antiguo"
+
+msgctxt "@title permission"
+msgid "Some of your folders"
+msgstr "Algunas de sus carpetas"
+
+msgctxt "@title permission"
+msgid "Some services of the system"
+msgstr "Algunos servicios del sistema"
+
+msgctxt "@title permission"
+msgid "Sound"
+msgstr "Sonido"
+
+msgctxt "@title permission"
+msgid "Your personal folder"
+msgstr "Su carpeta personal"
+
+msgctxt "@title section of the store"
+msgid "Communication"
+msgstr "Comunicación"
+
+msgctxt "@title section of the store"
+msgid "Developer tools"
+msgstr "Desarrollo"
+
+msgctxt "@title section of the store"
+msgid "Education"
+msgstr "Educación"
+
+msgctxt "@title section of the store"
+msgid "Internet"
+msgstr "Internet"
+
+msgctxt "@title section of the store"
+msgid "Music and audio"
+msgstr "Música y audio"
+
+msgctxt "@title section of the store"
+msgid "Photo and design"
+msgstr "Foto y diseño"
+
+msgctxt "@title section of the store"
+msgid "Productivity"
+msgstr "Productividad"
+
+msgctxt "@title section of the store"
+msgid "Science"
+msgstr "Ciencia"
+
+msgctxt "@title section of the store"
+msgid "System"
+msgstr "Sistema"
+
+msgctxt "@title section of the store"
+msgid "Utilities"
+msgstr "Utilidades"
+
+msgctxt "@title section of the store"
+msgid "Video"
+msgstr "Vídeo"
+
+msgctxt "@title section of the store"
+msgid "Web browsers"
+msgstr "Navegadores"
+
+msgctxt "@title section of the store, games"
+msgid "Action"
+msgstr "Acción"
+
+msgctxt "@title section of the store, games"
+msgid "Adventure"
+msgstr "Aventura"
+
+msgctxt "@title section of the store, games"
+msgid "Arcade"
+msgstr "Arcade"
+
+msgctxt "@title section of the store, games"
+msgid "Cards and board"
+msgstr "Cartas y tablero"
+
+msgctxt "@title section of the store, games"
+msgid "Emulators"
+msgstr "Emuladores"
+
+msgctxt "@title section of the store, games"
+msgid "Kids and family"
+msgstr "Niños y familia"
+
+msgctxt "@title section of the store, games"
+msgid "Puzzle"
+msgstr "Puzles"
+
+msgctxt "@title section of the store, games"
+msgid "Role playing"
+msgstr "Rol"
+
+msgctxt "@title section of the store, games"
+msgid "Simulation"
+msgstr "Simulación"
+
+msgctxt "@title section of the store, games"
+msgid "Sports"
+msgstr "Deportes"
+
+msgctxt "@title section of the store, games"
+msgid "Strategy"
+msgstr "Estrategia"
+
+msgctxt "@title:group"
+msgid "%1 update available"
+msgid_plural "%1 updates available"
+msgstr[0] "%1 actualización disponible"
+msgstr[1] "%1 actualizaciones disponibles"
+
+msgctxt "@title:group"
+msgid "Added by you"
+msgstr "Añadidos por usted"
+
+msgctxt "@title:group"
+msgid "Additional information"
+msgstr "Información adicional"
+
+msgctxt "@title:group"
+msgid "App theme"
+msgstr "Tema de la aplicación"
+
+msgctxt "@title:group"
+msgid "Description"
+msgstr "Descripción"
+
+msgctxt "@title:group"
+msgid "Downloads"
+msgstr "Descargas"
+
+msgctxt "@title:group"
+msgid "From FlatPark"
+msgstr "De FlatPark"
+
+msgctxt "@title:group"
+msgid "Install for everyone"
+msgstr "Instalar para todos"
+
+msgctxt "@title:group"
+msgid "New"
+msgstr "Novedades"
+
+msgctxt "@title:group"
+msgid "Permissions"
+msgstr "Permisos"
+
+msgctxt "@title:group"
+msgid "Top apps"
+msgstr "Aplicaciones más populares"
+
+msgctxt "@title:group"
+msgid "Top games"
+msgstr "Juegos más populares"
+
+msgctxt "@title:group"
+msgid "Trending"
+msgstr "Tendencias"
+
+msgctxt "@title:group"
+msgid "Updates"
+msgstr "Actualizaciones"
+
+msgctxt "@title:group"
+msgid "What's new"
+msgstr "Novedades de esta versión"
+
+msgctxt "@title:group %1 is a number"
+msgid "Installed (%1)"
+msgstr "Instaladas (%1)"
+
+msgctxt "@title:group of system packages"
+msgid "Devices"
+msgstr "Dispositivos"
+
+msgctxt "@title:group of system packages"
+msgid "Network"
+msgstr "Red"
+
+msgctxt "@title:group of system packages"
+msgid "Terminal"
+msgstr "Terminal"
+
+msgctxt "@title:group of system packages"
+msgid "Virtual machines and containers"
+msgstr "Máquinas virtuales y contenedores"
+
+msgctxt "@title:group where the applications come from"
+msgid "Sources"
+msgstr "Orígenes"
+
+msgctxt "@title:window"
+msgid "Change the system?"
+msgstr "¿Cambiar el sistema?"
+
+msgctxt "@title:window"
+msgid "Store"
+msgstr "Tienda"
+
+msgctxt "@title:window %1 is an application"
+msgid "Uninstall %1?"
+msgstr "¿Desinstalar %1?"
