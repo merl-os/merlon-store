@@ -38,8 +38,8 @@ void Curated::load()
 void Curated::ask(const QString &list, const QString &address)
 {
     const QString path = m_cache + u'/' + list + ".json"_L1;
-    if (QFile file(path); file.open(QIODevice::ReadOnly) && take(list, file.readAll())
-        && QFileInfo(file).lastModified().secsTo(QDateTime::currentDateTime()) < s_hours * 3600) {
+    if (QFile file(path);
+        file.open(QIODevice::ReadOnly) && take(list, file.readAll()) && QFileInfo(file).lastModified().secsTo(QDateTime::currentDateTime()) < s_hours * 3600) {
         return;
     }
     QNetworkRequest request{QUrl(address)};

@@ -861,3 +861,7 @@ msgstr "Tienda"
 msgctxt "@title:window %1 is an application"
 msgid "Uninstall %1?"
 msgstr "¿Desinstalar %1?"
+
+msgctxt "@info:status %1 is Flathub or FlatPark, %2 the error"
+msgid "The applications of %1 could not be downloaded: %2"
+msgstr "No se han podido descargar las aplicaciones de %1: %2"

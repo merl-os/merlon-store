@@ -370,8 +370,8 @@ bool Catalog::belongs(const App &app, const QString &category)
         if (one.id == category) {
             // "Simulation" is also science, and "Emulator" may be of a computer.
             return one.games == (app.isGame() || category == "emulators"_L1) && std::ranges::any_of(one.names, [&](const QString &name) {
-                return app.categories.contains(name);
-            });
+                       return app.categories.contains(name);
+                   });
         }
     }
     return false;

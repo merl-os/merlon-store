@@ -87,6 +87,11 @@ Library::Library(const QString &userFolder, bool withSystem, QObject *parent)
         m_checked = QDateTime::currentDateTime();
         change();
     });
+    connect(&m_reader, &FlatpakWorker::cataloguesRefreshed, this, [this](const QString &error) {
+        if (!error.isEmpty()) {
+            Q_EMIT failed(error);
+        }
+    });
     connect(&m_worker, &FlatpakWorker::progress, this, [this](quint64 number, double fraction, qint64 total) {
         if (Job *found = job(number)) {
             found->state = Working;
@@ -195,7 +200,11 @@ QVariantList Library::updates() const
 
 QVariantList Library::jobs() const
 {
-    static const QHash<State, QString> names{{Queued, u"queued"_s}, {Working, u"working"_s}, {Done, u"done"_s}, {Cancelled, u"cancelled"_s}, {Failed, u"failed"_s}};
+    static const QHash<State, QString> names{{Queued, u"queued"_s},
+                                             {Working, u"working"_s},
+                                             {Done, u"done"_s},
+                                             {Cancelled, u"cancelled"_s},
+                                             {Failed, u"failed"_s}};
     QVariantList result;
     for (const Job &one : std::views::reverse(m_jobs)) {
         result.append(QVariantMap{
@@ -254,8 +263,11 @@ QVariantList Library::remotes() const
     for (const RemoteInfo &remote : m_remotes) {
         if (!known.contains(remote.name)) {
             known.append(remote.name);
-            result.append(QVariantMap{
-                {u"name"_s, remote.name}, {u"title"_s, remote.title}, {u"url"_s, remote.url}, {u"user"_s, remote.user}, {u"enabled"_s, remote.enabled}});
+            result.append(QVariantMap{{u"name"_s, remote.name},
+                                      {u"title"_s, remote.title},
+                                      {u"url"_s, remote.url},
+                                      {u"user"_s, remote.user},
+                                      {u"enabled"_s, remote.enabled}});
         }
     }
     return result;
@@ -392,7 +404,8 @@ void Library::update(const QString &id)
     }
     for (const bool user : {true, false}) {
         if (components[user]) {
-            add({.kind = FlatpakJob::Components, .id = {}, .ref = {}, .remote = {}, .user = user}, i18nc("@item what several applications use", "Shared components"));
+            add({.kind = FlatpakJob::Components, .id = {}, .ref = {}, .remote = {}, .user = user},
+                i18nc("@item what several applications use", "Shared components"));
         }
     }
 }

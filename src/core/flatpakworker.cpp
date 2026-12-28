@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
+#include <QThread>
 
 #include <vector>
 
@@ -128,7 +129,9 @@ struct Tracker {
     {
         static_cast<Tracker *>(data)->current = weight(operation);
         flatpak_transaction_progress_set_update_frequency(progress, 150);
-        g_signal_connect(progress, "changed", G_CALLBACK(+[](FlatpakTransactionProgress *progress, gpointer data) {
+        g_signal_connect(progress,
+                         "changed",
+                         G_CALLBACK(+[](FlatpakTransactionProgress *progress, gpointer data) {
                              static_cast<Tracker *>(data)->tell(flatpak_transaction_progress_get_progress(progress) / 100.0);
                          }),
                          data);
@@ -312,8 +315,27 @@ void FlatpakWorker::refreshCatalogues(const QDateTime &olderThan)
             if (flatpak_remote_get_disabled(remote) || flatpak_remote_get_noenumerate(remote) || (stamp.exists() && stamp.lastModified() > olderThan)) {
                 continue;
             }
-            if (!flatpak_installation_update_appstream_full_sync(one.object.get(), flatpak_remote_get_name(remote), nullptr, nullptr, nullptr, nullptr, m_stopped, &error)) {
-                problem = error.text();
+            const char *name = flatpak_remote_get_name(remote);
+            const auto refresh = [&] {
+                return flatpak_installation_update_appstream_full_sync(one.object.get(), name, nullptr, nullptr, nullptr, nullptr, m_stopped, &error);
+            };
+            bool done = refresh();
+            // The first time there is nothing to show without it, and the network fails now and then.
+            for (int tries = 1; !done && !stamp.exists() && tries < 3 && !g_cancellable_is_cancelled(m_stopped); ++tries) {
+                qWarning("The catalogue of %s cannot be downloaded: %s", name, qPrintable(error.text()));
+                QThread::sleep(std::chrono::seconds(tries));
+                done = refresh();
+            }
+            if (!done) {
+                qWarning("The catalogue of %s cannot be downloaded: %s", name, qPrintable(error.text()));
+                if (!stamp.exists()) {
+                    char *title = flatpak_remote_get_title(remote);
+                    problem = i18nc("@info:status %1 is Flathub or FlatPark, %2 the error",
+                                    "The applications of %1 could not be downloaded: %2",
+                                    QString::fromUtf8(title ? title : name),
+                                    error.text());
+                    g_free(title);
+                }
             }
         }
     }
@@ -466,12 +488,12 @@ qint64 FlatpakWorker::missingSize(const QStringList &runtime) const
     const auto all = installations();
     for (const Installation &one : all) {
         const Object<FlatpakInstalledRef> there(flatpak_installation_get_installed_ref(one.object.get(),
-                                                                                      FLATPAK_REF_KIND_RUNTIME,
-                                                                                      name.constData(),
-                                                                                      arch.constData(),
-                                                                                      branch.constData(),
-                                                                                      nullptr,
-                                                                                      nullptr));
+                                                                                       FLATPAK_REF_KIND_RUNTIME,
+                                                                                       name.constData(),
+                                                                                       arch.constData(),
+                                                                                       branch.constData(),
+                                                                                       nullptr,
+                                                                                       nullptr));
         if (there) {
             return 0;
         }

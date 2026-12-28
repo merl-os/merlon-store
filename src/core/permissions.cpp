@@ -50,7 +50,9 @@ QVariantList Permissions::describe(const QString &metadata)
     const QStringList shared = list(u"shared"_s);
 
     if (const QString policy = bus.value(u"org.freedesktop.Flatpak"_s); policy == "talk"_L1 || policy == "own"_L1) {
-        add(2, u"utilities-terminal-symbolic"_s, i18nc("@title permission", "Leave the sandbox"),
+        add(2,
+            u"utilities-terminal-symbolic"_s,
+            i18nc("@title permission", "Leave the sandbox"),
             i18nc("@info permission", "It can run any program of the computer, as if it were not isolated"));
     }
     bool everything = false, home = false, readOnly = true;
@@ -71,7 +73,9 @@ QVariantList Permissions::describe(const QString &metadata)
         }
     }
     if (everything || home) {
-        add(2, u"folder-symbolic"_s, everything ? i18nc("@title permission", "All your files") : i18nc("@title permission", "Your personal folder"),
+        add(2,
+            u"folder-symbolic"_s,
+            everything ? i18nc("@title permission", "All your files") : i18nc("@title permission", "Your personal folder"),
             readOnly ? i18nc("@info permission", "It can read them, but not change them") : i18nc("@info permission", "It can read, change and delete them"));
     } else if (!folders.isEmpty()) {
         static const QHash<QString, KLazyLocalizedString> names{
@@ -94,11 +98,16 @@ QVariantList Permissions::describe(const QString &metadata)
         add(1, u"camera-web"_s, i18nc("@title permission", "All devices"), i18nc("@info permission", "Such as cameras, controllers and USB keys"));
     }
     if (sockets.contains(u"x11"_s) && !sockets.contains(u"fallback-x11"_s) && !sockets.contains(u"wayland"_s)) {
-        add(1, u"video-display"_s, i18nc("@title permission", "Old window system"),
+        add(1,
+            u"video-display"_s,
+            i18nc("@title permission", "Old window system"),
             i18nc("@info permission", "It uses X11, where programs can see what is typed in other X11 programs"));
     }
     if (sockets.contains(u"system-bus"_s) || sockets.contains(u"session-bus"_s)) {
-        add(2, u"system-run"_s, i18nc("@title permission", "All the services"), i18nc("@info permission", "It can talk to any program and service of the computer"));
+        add(2,
+            u"system-run"_s,
+            i18nc("@title permission", "All the services"),
+            i18nc("@info permission", "It can talk to any program and service of the computer"));
     } else if (!systemBus.isEmpty()) {
         add(1, u"system-run"_s, i18nc("@title permission", "Some services of the system"), QStringList(systemBus.keys()).join(u", "_s));
     }

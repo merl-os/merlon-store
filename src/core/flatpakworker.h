@@ -87,6 +87,7 @@ public:
 Q_SIGNALS:
     void remotesListed(const QList<RemoteInfo> &remotes);
     void installedListed(const QList<InstalledRef> &refs);
+    /** @param error only if there is one that has never been downloaded: the old ones are still good. */
     void cataloguesRefreshed(const QString &error);
     /** With what has a new version; size is what has to be downloaded at most. */
     void updatesFound(const QList<InstalledRef> &refs, const QString &error);

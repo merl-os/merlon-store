@@ -117,7 +117,9 @@ void SystemPackages::run(const QString &program, const QStringList &arguments, c
         process->deleteLater();
         const QStringList errors = QString::fromUtf8(process->readAllStandardError()).split(u'\n', Qt::SkipEmptyParts);
         static const QRegularExpression prefix(u"^\\s*error:\\s*"_s);
-        done(status == QProcess::NormalExit ? exitCode : -1, process->readAllStandardOutput(), errors.isEmpty() ? QString() : errors.last().trimmed().remove(prefix));
+        done(status == QProcess::NormalExit ? exitCode : -1,
+             process->readAllStandardOutput(),
+             errors.isEmpty() ? QString() : errors.last().trimmed().remove(prefix));
     });
     connect(process, &QProcess::errorOccurred, this, [process, done](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart) {
@@ -151,8 +153,13 @@ void SystemPackages::load()
     });
     // As this account: it downloads the lists to ~/.cache and does not need a password.
     run(u"dnf"_s,
-        {u"repoquery"_s, u"--quiet"_s, u"--available"_s, u"--latest-limit=1"_s, u"--arch=%1,noarch"_s.arg(QSysInfo::currentCpuArchitecture()),
-         u"--queryformat"_s, u"%{name}\\t%{evr}\\t%{repoid}\\t%{installsize}\\t%{summary}\\n"_s},
+        {u"repoquery"_s,
+         u"--quiet"_s,
+         u"--available"_s,
+         u"--latest-limit=1"_s,
+         u"--arch=%1,noarch"_s.arg(QSysInfo::currentCpuArchitecture()),
+         u"--queryformat"_s,
+         u"%{name}\\t%{evr}\\t%{repoid}\\t%{installsize}\\t%{summary}\\n"_s},
         [this, finish](int exitCode, const QByteArray &output, const QString &error) {
             m_packages = parsePackages(output);
             if (exitCode != 0 || m_packages.isEmpty()) {
@@ -257,7 +264,8 @@ QStringList SystemPackages::search(const QString &query, int limit) const
         App app;
         app.desktop = true;
         const App *known = m_catalog.find(package.name);
-        const QString text = Catalog::folded(package.name + "\n\n"_L1 + (known ? known->name + u' ' + known->keywords.join(u' ') : QString()) + u'\n' + package.summary);
+        const QString text =
+            Catalog::folded(package.name + "\n\n"_L1 + (known ? known->name + u' ' + known->keywords.join(u' ') : QString()) + u'\n' + package.summary);
         if (double points = Catalog::score(app, text, words); points > 0) {
             // What is only there for others is hardly ever what one is looking for.
             static const QRegularExpression parts(u"-(devel|debuginfo|debugsource|doc|docs|libs|common|data|static|headers|tests?|langpack.*|javadoc)$"_s);
@@ -380,18 +388,22 @@ void SystemPackages::apply()
     m_cancelled = false;
     m_step.clear();
     change();
-    run(s_ostree, applyArguments(m_install, m_remove), [this](int exitCode, const QByteArray &, const QString &error) {
-        m_applying = false;
-        m_step.clear();
-        if (exitCode == 0) {
-            m_install.clear();
-            m_remove.clear();
-        } else if (!m_cancelled) {
-            Q_EMIT failed(i18nc("@info:status", "The system was not changed: %1", error));
-        }
-        change();
-        readStatus();
-    }, true);
+    run(
+        s_ostree,
+        applyArguments(m_install, m_remove),
+        [this](int exitCode, const QByteArray &, const QString &error) {
+            m_applying = false;
+            m_step.clear();
+            if (exitCode == 0) {
+                m_install.clear();
+                m_remove.clear();
+            } else if (!m_cancelled) {
+                Q_EMIT failed(i18nc("@info:status", "The system was not changed: %1", error));
+            }
+            change();
+            readStatus();
+        },
+        true);
 }
 
 void SystemPackages::cancel()
