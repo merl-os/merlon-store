@@ -57,7 +57,7 @@ Q_DECLARE_METATYPE(FlatpakJob)
 
 /**
  * All that is asked of libflatpak, one thing after another. It blocks: it lives in a thread of its own, and
- * is used with queued calls. Only cancel() can be called from anywhere.
+ * is used with queued calls. Only cancel() and stop() can be called from anywhere.
  */
 class FlatpakWorker : public QObject
 {
@@ -81,6 +81,8 @@ public:
 
     /** Stops this job, or keeps it from starting. */
     void cancel(quint64 number);
+    /** For closing: nothing else is downloaded for the questions. */
+    void stop();
 
 Q_SIGNALS:
     void remotesListed(const QList<RemoteInfo> &remotes);
@@ -91,7 +93,7 @@ Q_SIGNALS:
     void progress(quint64 number, double fraction, qint64 total);
     /** @param error empty if it went well or was cancelled */
     void finished(quint64 number, bool cancelled, const QString &error);
-    /** With: remote, ref, download, installed, metadata (the text of the file), error. */
+    /** With: remote, ref, download, runtime (what it needs and is missing), installed, metadata (the text of the file), error. */
     void detailsFound(const QVariantMap &details);
 
 private:
@@ -99,11 +101,17 @@ private:
     /** Opened again each time: another program may have changed something. */
     std::vector<Installation> installations() const;
     std::vector<Installation> installation(bool user) const;
+    /** What has to be downloaded for this runtime, or 0 if it is already installed. */
+    qint64 missingSize(const QStringList &runtime) const;
+
+    /** The components that only the program just removed used. Those that somebody installed on purpose are not among them. */
+    static void removeUnused(const Installation &target, GCancellable *cancellable);
 
     const QString m_userFolder;
     const bool m_withSystem;
     QMutex m_mutex;
     quint64 m_running = 0;
     GCancellable *m_cancellable = nullptr;
+    GCancellable *const m_stopped;
     QList<quint64> m_cancelled;
 };

@@ -62,7 +62,6 @@ Application::Application(QObject *parent)
     , m_network(std::make_unique<Network>(m_cache + "/pictures"_L1))
     , m_catalog(m_cache)
     , m_curated(m_cache)
-    , m_library(std::make_unique<FlatpakWorker>())
     , m_system(m_cache)
 {
     constexpr auto uri = "org.appstore.core";

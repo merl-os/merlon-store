@@ -5,6 +5,7 @@
 #include <KLocalizedString>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 
 #include <vector>
 
@@ -171,10 +172,19 @@ struct FlatpakWorker::Installation {
 FlatpakWorker::FlatpakWorker(const QString &userFolder, bool withSystem)
     : m_userFolder(userFolder)
     , m_withSystem(withSystem)
+    , m_stopped(g_cancellable_new())
 {
 }
 
-FlatpakWorker::~FlatpakWorker() = default;
+FlatpakWorker::~FlatpakWorker()
+{
+    g_object_unref(m_stopped);
+}
+
+void FlatpakWorker::stop()
+{
+    g_cancellable_cancel(m_stopped);
+}
 
 std::vector<FlatpakWorker::Installation> FlatpakWorker::installations() const
 {
@@ -253,6 +263,9 @@ void FlatpakWorker::setRemoteEnabled(const QString &name, bool enabled)
 
 void FlatpakWorker::list()
 {
+    // The last list told has to be the last one read, also among several workers.
+    static QMutex mutex;
+    const QMutexLocker lock(&mutex);
     QList<RemoteInfo> remotes;
     QList<InstalledRef> refs;
     for (const Installation &one : installations()) {
@@ -299,7 +312,7 @@ void FlatpakWorker::refreshCatalogues(const QDateTime &olderThan)
             if (flatpak_remote_get_disabled(remote) || flatpak_remote_get_noenumerate(remote) || (stamp.exists() && stamp.lastModified() > olderThan)) {
                 continue;
             }
-            if (!flatpak_installation_update_appstream_full_sync(one.object.get(), flatpak_remote_get_name(remote), nullptr, nullptr, nullptr, nullptr, nullptr, &error)) {
+            if (!flatpak_installation_update_appstream_full_sync(one.object.get(), flatpak_remote_get_name(remote), nullptr, nullptr, nullptr, nullptr, m_stopped, &error)) {
                 problem = error.text();
             }
         }
@@ -314,7 +327,7 @@ void FlatpakWorker::checkUpdates()
     QString problem;
     for (const Installation &one : installations()) {
         Error error;
-        const Array some(flatpak_installation_list_installed_refs_for_update(one.object.get(), nullptr, &error));
+        const Array some(flatpak_installation_list_installed_refs_for_update(one.object.get(), m_stopped, &error));
         if (!some) {
             problem = error.text();
         }
@@ -328,7 +341,7 @@ void FlatpakWorker::checkUpdates()
                                                                                              flatpak_ref_get_name(ref),
                                                                                              flatpak_ref_get_arch(ref),
                                                                                              flatpak_ref_get_branch(ref),
-                                                                                             nullptr,
+                                                                                             m_stopped,
                                                                                              &error));
             found.size = latest ? qint64(flatpak_remote_ref_get_download_size(latest.get())) : 0;
             refs.append(found);
@@ -391,6 +404,9 @@ void FlatpakWorker::run(const FlatpakJob &job)
         }
         done = added && (flatpak_transaction_is_empty(transaction.get()) || flatpak_transaction_run(transaction.get(), cancellable, &error));
     }
+    if (done && job.kind == FlatpakJob::Remove) {
+        removeUnused(targets.front(), cancellable);
+    }
     const bool cancelled = !done && g_cancellable_is_cancelled(cancellable);
     {
         const QMutexLocker lock(&m_mutex);
@@ -408,6 +424,27 @@ void FlatpakWorker::run(const FlatpakJob &job)
     Q_EMIT finished(job.number, cancelled, problem);
 }
 
+void FlatpakWorker::removeUnused(const Installation &target, GCancellable *cancellable)
+{
+    Error error;
+    const Array unused(flatpak_installation_list_unused_refs(target.object.get(), nullptr, cancellable, &error));
+    if (!unused || unused->len == 0) {
+        return;
+    }
+    const Object<FlatpakTransaction> transaction(flatpak_transaction_new_for_installation(target.object.get(), cancellable, &error));
+    if (!transaction) {
+        return;
+    }
+    for (guint i = 0; i < unused->len; ++i) {
+        const QByteArray ref = formatted(static_cast<FlatpakRef *>(g_ptr_array_index(unused.get(), i))).toUtf8();
+        flatpak_transaction_add_uninstall(transaction.get(), ref.constData(), &error);
+    }
+    // It only takes up space: the program is already removed.
+    if (!flatpak_transaction_run(transaction.get(), cancellable, &error)) {
+        qWarning("What nothing uses any more cannot be removed: %s", qPrintable(error.text()));
+    }
+}
+
 void FlatpakWorker::cancel(quint64 number)
 {
     const QMutexLocker lock(&m_mutex);
@@ -416,6 +453,50 @@ void FlatpakWorker::cancel(quint64 number)
     } else {
         m_cancelled.append(number);
     }
+}
+
+qint64 FlatpakWorker::missingSize(const QStringList &runtime) const
+{
+    if (runtime.size() != 3) {
+        return 0;
+    }
+    const QByteArray name = runtime[0].toUtf8();
+    const QByteArray arch = runtime[1].toUtf8();
+    const QByteArray branch = runtime[2].toUtf8();
+    const auto all = installations();
+    for (const Installation &one : all) {
+        const Object<FlatpakInstalledRef> there(flatpak_installation_get_installed_ref(one.object.get(),
+                                                                                      FLATPAK_REF_KIND_RUNTIME,
+                                                                                      name.constData(),
+                                                                                      arch.constData(),
+                                                                                      branch.constData(),
+                                                                                      nullptr,
+                                                                                      nullptr));
+        if (there) {
+            return 0;
+        }
+    }
+    for (const Installation &one : all) {
+        const Array remotes(flatpak_installation_list_remotes(one.object.get(), nullptr, nullptr));
+        for (guint i = 0; remotes && i < remotes->len; ++i) {
+            const auto remote = static_cast<FlatpakRemote *>(g_ptr_array_index(remotes.get(), i));
+            if (flatpak_remote_get_disabled(remote)) {
+                continue;
+            }
+            const Object<FlatpakRemoteRef> found(flatpak_installation_fetch_remote_ref_sync(one.object.get(),
+                                                                                            flatpak_remote_get_name(remote),
+                                                                                            FLATPAK_REF_KIND_RUNTIME,
+                                                                                            name.constData(),
+                                                                                            arch.constData(),
+                                                                                            branch.constData(),
+                                                                                            m_stopped,
+                                                                                            nullptr));
+            if (found) {
+                return qint64(flatpak_remote_ref_get_download_size(found.get()));
+            }
+        }
+    }
+    return 0;
 }
 
 void FlatpakWorker::askDetails(const QString &remote, const QString &ref)
@@ -433,7 +514,7 @@ void FlatpakWorker::askDetails(const QString &remote, const QString &ref)
                                                                                         parts[1].toUtf8().constData(),
                                                                                         parts[2].toUtf8().constData(),
                                                                                         parts[3].toUtf8().constData(),
-                                                                                        nullptr,
+                                                                                        m_stopped,
                                                                                         &error));
         if (found) {
             details[u"download"_s] = qint64(flatpak_remote_ref_get_download_size(found.get()));
@@ -441,7 +522,10 @@ void FlatpakWorker::askDetails(const QString &remote, const QString &ref)
             if (GBytes *metadata = flatpak_remote_ref_get_metadata(found.get())) {
                 gsize size = 0;
                 const auto text = static_cast<const char *>(g_bytes_get_data(metadata, &size));
-                details[u"metadata"_s] = QString::fromUtf8(text, qsizetype(size));
+                const QString contents = QString::fromUtf8(text, qsizetype(size));
+                details[u"metadata"_s] = contents;
+                static const QRegularExpression runtime(u"^runtime=(.+)$"_s, QRegularExpression::MultilineOption);
+                details[u"runtime"_s] = missingSize(runtime.match(contents).captured(1).split(u'/'));
             }
             break;
         }

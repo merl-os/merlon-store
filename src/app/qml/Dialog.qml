@@ -36,12 +36,13 @@ QQC2.Dialog {
     }
     footer: QQC2.DialogButtonBox {
         id: buttons
-        // Both as wide as they can be.
+        // Both as wide as they can be. The height is said too: Qt 6.12.1 gives them that of the box before it has one.
         readonly property real half: (availableWidth - spacing) / 2
 
         QQC2.Button {
             QQC2.DialogButtonBox.buttonRole: QQC2.DialogButtonBox.AcceptRole
             width: buttons.half
+            height: implicitHeight
             highlighted: true
             // The box takes it away from its buttons, when it gets them and when it opens.
             onHighlightedChanged: highlighted = true
@@ -51,6 +52,7 @@ QQC2.Dialog {
         QQC2.Button {
             QQC2.DialogButtonBox.buttonRole: QQC2.DialogButtonBox.RejectRole
             width: buttons.half
+            height: implicitHeight
             text: i18nc("@action:button", "Cancel")
         }
     }

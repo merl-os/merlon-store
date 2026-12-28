@@ -52,37 +52,42 @@ QVariantMap describe(const InstalledRef &ref)
 }
 }
 
-Library::Library(std::unique_ptr<FlatpakWorker> worker, QObject *parent)
+Library::Library(const QString &userFolder, bool withSystem, QObject *parent)
     : QObject(parent)
-    , m_worker(std::move(worker))
+    , m_worker(userFolder, withSystem)
+    , m_reader(userFolder, withSystem)
 {
     m_thread.setObjectName(u"flatpak"_s);
-    m_worker->moveToThread(&m_thread);
-    connect(m_worker.get(), &FlatpakWorker::remotesListed, this, [this](const QList<RemoteInfo> &remotes) {
-        if (remotes != m_remotes) {
-            m_remotes = remotes;
-            Q_EMIT remotesChanged();
-        }
-        Q_EMIT remotesListed(remotes);
-    });
-    connect(m_worker.get(), &FlatpakWorker::installedListed, this, [this](const QList<InstalledRef> &refs) {
-        m_installed = refs;
-        // What was updated or removed in the meantime.
-        m_updates.removeIf([&](const InstalledRef &update) {
-            return std::ranges::none_of(refs, [&](const InstalledRef &ref) {
-                return ref.ref == update.ref && ref.user == update.user && ref.date == update.date;
-            });
+    m_worker.moveToThread(&m_thread);
+    m_readerThread.setObjectName(u"flatpak-reader"_s);
+    m_reader.moveToThread(&m_readerThread);
+    for (const FlatpakWorker *worker : {&m_worker, &m_reader}) {
+        connect(worker, &FlatpakWorker::remotesListed, this, [this](const QList<RemoteInfo> &remotes) {
+            if (remotes != m_remotes) {
+                m_remotes = remotes;
+                Q_EMIT remotesChanged();
+            }
+            Q_EMIT remotesListed(remotes);
         });
-        change();
-    });
-    connect(m_worker.get(), &FlatpakWorker::updatesFound, this, [this](const QList<InstalledRef> &refs, const QString &error) {
+        connect(worker, &FlatpakWorker::installedListed, this, [this](const QList<InstalledRef> &refs) {
+            m_installed = refs;
+            // What was updated or removed in the meantime.
+            m_updates.removeIf([&](const InstalledRef &update) {
+                return std::ranges::none_of(refs, [&](const InstalledRef &ref) {
+                    return ref.ref == update.ref && ref.user == update.user && ref.date == update.date;
+                });
+            });
+            change();
+        });
+    }
+    connect(&m_reader, &FlatpakWorker::updatesFound, this, [this](const QList<InstalledRef> &refs, const QString &error) {
         m_updates = refs;
         m_checking = false;
         m_checkError = error;
         m_checked = QDateTime::currentDateTime();
         change();
     });
-    connect(m_worker.get(), &FlatpakWorker::progress, this, [this](quint64 number, double fraction, qint64 total) {
+    connect(&m_worker, &FlatpakWorker::progress, this, [this](quint64 number, double fraction, qint64 total) {
         if (Job *found = job(number)) {
             found->state = Working;
             found->progress = fraction;
@@ -90,15 +95,15 @@ Library::Library(std::unique_ptr<FlatpakWorker> worker, QObject *parent)
             change();
         }
     });
-    connect(m_worker.get(), &FlatpakWorker::finished, this, &Library::finish);
-    connect(m_worker.get(), &FlatpakWorker::detailsFound, this, [this](const QVariantMap &raw) {
+    connect(&m_worker, &FlatpakWorker::finished, this, &Library::finish);
+    connect(&m_reader, &FlatpakWorker::detailsFound, this, [this](const QVariantMap &raw) {
         QVariantMap details{
             {u"id"_s, m_detailIds.take(raw[u"ref"_s].toString())},
             {u"remote"_s, raw[u"remote"_s]},
             {u"error"_s, raw[u"error"_s]},
         };
         if (!raw.contains(u"error"_s)) {
-            details[u"download"_s] = sizeText(raw[u"download"_s].toLongLong());
+            details[u"download"_s] = sizeText(raw[u"download"_s].toLongLong() + raw[u"runtime"_s].toLongLong());
             details[u"installed"_s] = sizeText(raw[u"installed"_s].toLongLong());
             details[u"permissions"_s] = Permissions::describe(raw[u"metadata"_s].toString());
         }
@@ -110,17 +115,20 @@ Library::~Library()
 {
     for (const Job &one : std::as_const(m_jobs)) {
         if (one.state == Queued || one.state == Working) {
-            m_worker->cancel(one.job.number);
+            m_worker.cancel(one.job.number);
         }
     }
-    m_thread.quit();
-    m_thread.wait();
+    m_reader.stop();
+    for (QThread *thread : {&m_thread, &m_readerThread}) {
+        thread->quit();
+        thread->wait();
+    }
 }
 
 template<typename Function>
-void Library::ask(Function function)
+void Library::ask(FlatpakWorker &worker, Function function)
 {
-    QMetaObject::invokeMethod(m_worker.get(), [worker = m_worker.get(), function] {
+    QMetaObject::invokeMethod(&worker, [&worker, function] {
         function(worker);
     });
 }
@@ -128,8 +136,9 @@ void Library::ask(Function function)
 void Library::start(const QStringList &remoteFiles)
 {
     m_thread.start();
-    ask([remoteFiles](FlatpakWorker *worker) {
-        worker->addRemotes(remoteFiles);
+    m_readerThread.start();
+    ask(m_reader, [remoteFiles](FlatpakWorker &worker) {
+        worker.addRemotes(remoteFiles);
     });
     check();
 }
@@ -310,8 +319,8 @@ void Library::add(const FlatpakJob &wanted, const QString &name, bool withData)
     one.name = name;
     one.withData = withData;
     m_jobs.append(one);
-    ask([job = one.job](FlatpakWorker *worker) {
-        worker->run(job);
+    ask(m_worker, [job = one.job](FlatpakWorker &worker) {
+        worker.run(job);
     });
     change();
 }
@@ -332,7 +341,8 @@ void Library::finish(quint64 number, bool cancelled, const QString &error)
         static const QRegularExpression valid(u"^[A-Za-z_][A-Za-z0-9_-]*(\\.[A-Za-z0-9_-]+)+$"_s);
         const QString id = found->job.id;
         if (valid.match(id).hasMatch() && !find(id)) {
-            const auto erase = QtConcurrent::run([folder = QDir::homePath() + "/.var/app/"_L1 + id] {
+            const QString folder = QDir::homePath() + "/.var/app/"_L1 + id;
+            const auto erase = QtConcurrent::run([folder] {
                 QDir(folder).removeRecursively();
             });
             Q_UNUSED(erase)
@@ -408,7 +418,7 @@ void Library::updateAll()
 void Library::cancel(quint64 number)
 {
     if (const Job *found = job(number); found && (found->state == Queued || found->state == Working)) {
-        m_worker->cancel(number);
+        m_worker.cancel(number);
     }
 }
 
@@ -445,24 +455,24 @@ void Library::check()
     m_checking = true;
     change();
     // The first time there is no catalogue: it goes before anything else.
-    ask([time = QDateTime::currentDateTime().addSecs(-s_catalogueHours * 3600)](FlatpakWorker *worker) {
-        worker->refreshCatalogues(time);
-        worker->checkUpdates();
+    ask(m_reader, [time = QDateTime::currentDateTime().addSecs(-s_catalogueHours * 3600)](FlatpakWorker &worker) {
+        worker.refreshCatalogues(time);
+        worker.checkUpdates();
     });
 }
 
 void Library::setRemoteEnabled(const QString &name, bool enabled)
 {
-    ask([name, enabled](FlatpakWorker *worker) {
-        worker->setRemoteEnabled(name, enabled);
+    ask(m_reader, [name, enabled](FlatpakWorker &worker) {
+        worker.setRemoteEnabled(name, enabled);
     });
 }
 
 void Library::askDetails(const QString &id, const QString &remote, const QString &ref)
 {
     m_detailIds.insert(ref, id);
-    ask([remote, ref](FlatpakWorker *worker) {
-        worker->askDetails(remote, ref);
+    ask(m_reader, [remote, ref](FlatpakWorker &worker) {
+        worker.askDetails(remote, ref);
     });
 }
 

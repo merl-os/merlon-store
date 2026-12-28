@@ -7,7 +7,10 @@
 #include <QThread>
 #include <QVariantList>
 
-/** What is installed, what is being installed and what can be updated. The work is done by FlatpakWorker, in its thread. */
+/**
+ * What is installed, what is being installed and what can be updated. The work is done by two FlatpakWorker, each in its
+ * thread: one for the jobs and another for the questions, so that a long download does not leave these without an answer.
+ */
 class Library : public QObject
 {
     Q_OBJECT
@@ -29,7 +32,8 @@ class Library : public QObject
     /** Maps with: name, title, url, user, enabled. */
     Q_PROPERTY(QVariantList remotes READ remotes NOTIFY remotesChanged)
 public:
-    explicit Library(std::unique_ptr<FlatpakWorker> worker, QObject *parent = nullptr);
+    /** The parameters are those of FlatpakWorker. */
+    explicit Library(const QString &userFolder = {}, bool withSystem = true, QObject *parent = nullptr);
     ~Library() override;
 
     /** @param remoteFiles .flatpakrepo files of the remotes that this account has to have */
@@ -105,10 +109,12 @@ private:
     Job *job(quint64 number);
     const InstalledRef *find(const QString &id) const;
     template<typename Function>
-    void ask(Function function);
+    void ask(FlatpakWorker &worker, Function function);
 
-    std::unique_ptr<FlatpakWorker> m_worker;
+    FlatpakWorker m_worker;
+    FlatpakWorker m_reader;
     QThread m_thread;
+    QThread m_readerThread;
     QList<InstalledRef> m_installed;
     QList<InstalledRef> m_updates;
     QList<RemoteInfo> m_remotes;

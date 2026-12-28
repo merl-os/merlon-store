@@ -165,8 +165,12 @@ msgid "A new version of the system will be prepared with these changes. It takes
 msgstr "Se preparará una versión nueva del sistema con estos cambios. Tarda unos minutos, puede seguir trabajando y se usará la próxima vez que reinicie."
 
 msgctxt "@info"
-msgid "Download of up to %1"
-msgstr "Descarga de hasta %1"
+msgid "Download of about %1"
+msgstr "Descarga de unos %1"
+
+msgctxt "@info"
+msgid "Takes up %1"
+msgstr "Ocupa %1"
 
 msgctxt "@info"
 msgid "FlatPark downloads each application from the servers of its developer and checks that it is the one that was reviewed. It has fewer requirements than Flathub, and many of its packages are not made by the developers: look at the permissions before installing."

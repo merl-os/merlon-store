@@ -28,7 +28,7 @@ ScrollPage {
         title: i18nc("@title:group", "App theme")
         description: i18nc("@info", "Select which app theme to display")
         control: ComboBox {
-            implicitWidth: 206
+            implicitWidth: 250
             Accessible.name: i18nc("@title:group", "App theme")
             model: page.themes
             chosen: Options.theme

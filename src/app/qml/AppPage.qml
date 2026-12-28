@@ -180,7 +180,8 @@ ScrollPage {
                 horizontalAlignment: Text.AlignHCenter
                 small: true
                 dim: true
-                text: page.facts.download ? i18nc("@info", "Download of up to %1", page.facts.download) : " "
+                text: page.installed && page.facts.installed ? i18nc("@info", "Takes up %1", page.facts.installed)
+                    : !page.installed && page.facts.download ? i18nc("@info", "Download of about %1", page.facts.download) : " "
             }
         }
     }
