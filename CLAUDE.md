@@ -45,7 +45,8 @@ packages of the system on the host**: it really changes them.
 - `QT_USE_QSTRINGBUILDER` is on: in a capture or with `auto`, `a + b` is not a `QString`, and refers to what may no
   longer be there. Write the type.
 - Flatpak does not install from a remote without a key, and that is how it has to be.
-- Buttons in a `DialogButtonBox` have no height with Qt 6.12.1 if it is not said.
+- `Dialog.qml` says the height of its buttons: here, with Qt 6.12.1, `DialogButtonBox` left them without one, and they could not be
+  seen. The Task Manager has the same footer without it and its buttons are fine; why they differ is not known.
 - The accent of `highlighted` buttons needs an `ApplicationWindow` around them: that is why `Main.qml` is one.
 - A QML property cannot start with `on` and a capital letter: it is taken for a handler.
 - FlatPark packages say how much Flatpak downloads, with the binary of the developer included.
