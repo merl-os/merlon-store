@@ -1,0 +1,11 @@
+[Unit]
+Description=Look for updates of the applications
+
+[Service]
+Type=oneshot
+ExecStart=@KDE_INSTALL_FULL_BINDIR@/appstore --notify-updates
+Nice=10
+IOSchedulingClass=idle
+# It waits for a while for its notification to be answered. If nobody does, or there is no network, it is not a failure.
+TimeoutStartSec=30min
+Slice=background.slice

@@ -1,0 +1,23 @@
+# Development environment of the store.
+# The Fedora version must match that of the host: it is built here, but the
+# binary runs on the host against its own Qt/KF6 libraries.
+FROM registry.fedoraproject.org/fedora:45
+
+RUN dnf install -y --setopt=install_weak_deps=False \
+        gcc-c++ cmake ninja-build extra-cmake-modules gettext git \
+        clang-tools-extra gdb dbus-daemon \
+        qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtsvg qt6-qtimageformats \
+        kf6-karchive-devel kf6-kcolorscheme-devel kf6-kconfig-devel kf6-kcoreaddons-devel \
+        kf6-kcrash-devel kf6-kdbusaddons-devel kf6-ki18n-devel kf6-kiconthemes-devel \
+        kf6-kirigami-devel kf6-kwindowsystem-devel \
+        kf6-qqc2-desktop-style breeze-icon-theme google-noto-sans-fonts \
+        appstream desktop-file-utils rpm-build rpmlint \
+    && dnf clean all
+
+# libflatpak, and the program itself with its keys: the tests make a repository of their own.
+RUN dnf install -y --setopt=install_weak_deps=False \
+        flatpak flatpak-devel gnupg2 \
+    && dnf clean all
+
+WORKDIR /workspace
+CMD ["/bin/bash"]

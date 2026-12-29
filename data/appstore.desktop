@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Store
+Name[es]=Tienda
+GenericName=App Store
+GenericName[es]=Tienda de aplicaciones
+Comment=Find, install and update apps
+Comment[es]=Busque, instale y actualice aplicaciones
+Exec=appstore %u
+Icon=appstore
+MimeType=x-scheme-handler/appstore;x-scheme-handler/appstream;x-scheme-handler/flatpak+https;application/vnd.flatpak.ref;
+Categories=Qt;KDE;System;PackageManager;
+Keywords=program;software;store;install;uninstall;remove;update;flatpak;flathub;flatpark;rpm;package;
+Keywords[es]=programa;software;tienda;instalar;desinstalar;quitar;actualizar;flatpak;flathub;flatpark;rpm;paquete;
+StartupNotify=true
+SingleMainWindow=true
+# So that its notifications can be chosen in the settings.
+X-GNOME-UsesNotifications=true

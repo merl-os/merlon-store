@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="bag" x1="8" y1="14" x2="40" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2f8fe8"/>
+      <stop offset="1" stop-color="#0b4ea2"/>
+    </linearGradient>
+    <linearGradient id="handle" x1="16" y1="4" x2="32" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7cc4f8"/>
+      <stop offset="1" stop-color="#2b7cd3"/>
+    </linearGradient>
+  </defs>
+  <path d="M16 17v-4.500a8 8 0 0 1 16 0V17" fill="none" stroke="url(#handle)" stroke-width="3.500" stroke-linecap="round"/>
+  <path d="M7 16.500A2.500 2.500 0 0 1 9.500 14h29a2.500 2.500 0 0 1 2.500 2.500V37a7 7 0 0 1-7 7H14a7 7 0 0 1-7-7z" fill="url(#bag)"/>
+  <!-- Two merlons of a battlement, and the gap between them. -->
+  <path d="M16 37V23h5v5h6v-5h5v14a1 1 0 0 1-1 1H17a1 1 0 0 1-1-1z" fill="#fff"/>
+</svg>
