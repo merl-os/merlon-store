@@ -98,7 +98,7 @@ private Q_SLOTS:
         QCOMPARE(details[u"id"_s], m_id);
         QCOMPARE(details[u"error"_s].toString(), QString());
         QVERIFY(!details[u"download"_s].toString().isEmpty());
-        QVERIFY(!details[u"permissions"_s].toList().isEmpty());
+        QVERIFY(!details[u"permissions"_s].toMap()[u"summary"_s].toList().isEmpty());
 
         m_library->askDetails(u"org.test.Nothing"_s, u"flathub"_s, ref(u"org.test.Nothing"_s));
         QVERIFY(spy.wait());
@@ -164,6 +164,40 @@ private Q_SLOTS:
         QTRY_VERIFY(!QFileInfo::exists(data + m_id));
         QVERIFY(QFileInfo::exists(data + "org.test.Other/config"_L1));
         QCOMPARE(failures.size(), 0);
+    }
+
+    /** What Flatpak itself understands of what is written. */
+    void permissions()
+    {
+        const auto flatpak = [&] {
+            QProcess process;
+            process.start(u"flatpak"_s, {u"info"_s, u"--user"_s, u"--show-permissions"_s, m_id});
+            process.waitForFinished();
+            return QString::fromUtf8(process.readAllStandardOutput());
+        };
+        QVERIFY(m_library->permissions(m_id).isEmpty());
+        install(m_id);
+        QTRY_COMPARE(state(m_id), u"installed"_s);
+        QCOMPARE(m_library->permissions(m_id)[u"changed"_s].toInt(), 0);
+        QVERIFY(flatpak().contains("shared=network;"_L1));
+
+        QSignalSpy failures(m_library.get(), &Library::failed);
+        m_library->setPermission(m_id, u"shared"_s, u"network"_s, u"off"_s);
+        m_library->setPermission(m_id, u"filesystems"_s, u"~/My work"_s, u"ro"_s);
+        m_library->setPermission(m_id, u"session"_s, u"org.test.Other"_s, u"talk"_s);
+        m_library->setPermission(m_id, u"environment"_s, u"NAME"_s, u"a; b"_s);
+        QCOMPARE(m_library->permissions(m_id)[u"changed"_s].toInt(), 4);
+        const QString now = flatpak();
+        QVERIFY2(!now.contains("shared=network"_L1), qPrintable(now));
+        for (const auto line : {"~/My work:ro;"_L1, "org.test.Other=talk"_L1, "NAME=a; b"_L1}) {
+            QVERIFY2(now.contains(line), qPrintable(now));
+        }
+        m_library->restorePermissions(m_id);
+        QCOMPARE(m_library->permissions(m_id)[u"changed"_s].toInt(), 0);
+        QVERIFY(flatpak().contains("shared=network;"_L1));
+        QCOMPARE(failures.size(), 0);
+        m_library->remove(m_id, false);
+        QTRY_COMPARE(state(m_id), u"none"_s);
     }
 
     void failure()

@@ -22,6 +22,7 @@ struct InstalledRef {
     bool user = true; ///< only for this account, and not for the whole computer
     qint64 size = 0;
     QDateTime date;
+    QString folder; ///< where its files are
     bool operator==(const InstalledRef &) const = default;
 };
 Q_DECLARE_METATYPE(InstalledRef)

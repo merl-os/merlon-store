@@ -23,8 +23,9 @@ constexpr qint64 s_pictures = 200 * 1024 * 1024;
 class Network : public QQmlNetworkAccessManagerFactory
 {
 public:
-    explicit Network(const QString &folder)
+    Network(const QString &folder, Connection &connection)
         : m_folder(folder)
+        , m_connection(connection)
     {
     }
 
@@ -36,18 +37,20 @@ public:
         cache->setMaximumCacheSize(s_pictures);
         manager->setCache(cache);
         manager->setTransferTimeout(30000);
+        m_connection.watch(manager);
         return manager;
     }
 
 private:
     const QString m_folder;
+    Connection &m_connection;
 };
 }
 
 Application::Application(QObject *parent)
     : QObject(parent)
     , m_cache(QStandardPaths::writableLocation(QStandardPaths::CacheLocation))
-    , m_network(std::make_unique<Network>(m_cache + "/pictures"_L1))
+    , m_network(std::make_unique<Network>(m_cache + "/pictures"_L1, m_connection))
     , m_catalog(m_cache)
     , m_curated(m_cache)
     , m_system(m_cache)
@@ -56,6 +59,7 @@ Application::Application(QObject *parent)
     qmlRegisterSingletonInstance(uri, 1, 0, "Settings", &m_settings);
     qmlRegisterSingletonInstance(uri, 1, 0, "Appearance", &m_appearance);
     qmlRegisterSingletonInstance(uri, 1, 0, "Catalog", &m_catalog);
+    qmlRegisterSingletonInstance(uri, 1, 0, "Connection", &m_connection);
     qmlRegisterSingletonInstance(uri, 1, 0, "Curated", &m_curated);
     qmlRegisterSingletonInstance(uri, 1, 0, "Library", &m_library);
     qmlRegisterSingletonInstance(uri, 1, 0, "SystemPackages", &m_system);
@@ -66,6 +70,9 @@ Application::Application(QObject *parent)
     m_engine.setNetworkAccessManagerFactory(m_network.get());
 
     connect(&m_library, &Library::remotesListed, &m_catalog, &Catalog::setRemotes);
+    m_connection.watch(m_curated.network());
+    connect(&m_connection, &Connection::attemptChanged, &m_curated, &Curated::load);
+    connect(&m_connection, &Connection::attemptChanged, &m_library, &Library::checkAgain);
     connect(&m_system, &SystemPackages::failed, &m_library, &Library::failed);
 }
 

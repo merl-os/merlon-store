@@ -29,7 +29,11 @@ packages of the system on the host**: it really changes them.
   - `SystemPackages`: the RPM packages. `rpm-ostree` changes, `dnf repoquery` lists. It has its own `Catalog`, for the names
     and icons of the packages that are applications.
   - `Curated`: what comes from the network and is not needed (recommendations and ratings), kept 12 hours.
-  - `Permissions`: the metadata of a Flatpak, in words that anybody understands.
+  - `Permissions`: the metadata of a Flatpak, in words that anybody understands. `PermissionSet` reads it, `Overrides` writes the
+    files of `flatpak override`: only what is different from what the application came with, and leaving alone what it does
+    not know. `librarytest` asks Flatpak itself whether it understands them.
+  - `Connection`: whether the network answers. When it comes back, what failed is asked for again (`Picture.qml` does it for
+    each picture). Anything new that uses the network has to go through its `watch()`.
 - `src/app`: `Application` ties everything together and hands it to QML as `org.appstore.core`; the `.qml` files are
   `org.appstore.ui`. Colours and sizes are in `Look.qml`. `Application::page()` is what understands addresses and files.
 - `UpdateNotice` (`appstore --notify-updates`) is what the timer of `data/systemd` starts, without a window.
@@ -48,6 +52,8 @@ packages of the system on the host**: it really changes them.
 - `Dialog.qml` says the height of its buttons: here, with Qt 6.12.1, `DialogButtonBox` left them without one, and they could not be
   seen. The Task Manager has the same footer without it and its buttons are fine; why they differ is not known.
 - The accent of `highlighted` buttons needs an `ApplicationWindow` around them: that is why `Main.qml` is one.
+- A model made of JavaScript objects makes all its items again when it changes. Where something is open or has the keyboard,
+  the model is the number of them (`PermissionsPage.qml`).
 - A QML property cannot start with `on` and a capital letter: it is taken for a handler.
 - FlatPark packages say how much Flatpak downloads, with the binary of the developer included.
 - `/run/ostree-booted` is what tells an image from a normal system.

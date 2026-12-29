@@ -1,7 +1,5 @@
 #include "library.h"
 
-#include "permissions.h"
-
 #include <KFormat>
 #include <KLocalizedString>
 #include <QDir>
@@ -56,6 +54,7 @@ Library::Library(const QString &userFolder, bool withSystem, QObject *parent)
     : QObject(parent)
     , m_worker(userFolder, withSystem)
     , m_reader(userFolder, withSystem)
+    , m_overrides(userFolder)
 {
     m_thread.setObjectName(u"flatpak"_s);
     m_worker.moveToThread(&m_thread);
@@ -71,6 +70,8 @@ Library::Library(const QString &userFolder, bool withSystem, QObject *parent)
         });
         connect(worker, &FlatpakWorker::installedListed, this, [this](const QList<InstalledRef> &refs) {
             m_installed = refs;
+            ++m_permissionsRevision;
+            Q_EMIT permissionsChanged();
             // What was updated or removed in the meantime.
             m_updates.removeIf([&](const InstalledRef &update) {
                 return std::ranges::none_of(refs, [&](const InstalledRef &ref) {
@@ -110,7 +111,8 @@ Library::Library(const QString &userFolder, bool withSystem, QObject *parent)
         if (!raw.contains(u"error"_s)) {
             details[u"download"_s] = sizeText(raw[u"download"_s].toLongLong() + raw[u"runtime"_s].toLongLong());
             details[u"installed"_s] = sizeText(raw[u"installed"_s].toLongLong());
-            details[u"permissions"_s] = Permissions::describe(raw[u"metadata"_s].toString());
+            const PermissionSet asked(raw[u"metadata"_s].toString());
+            details[u"permissions"_s] = Permissions::report(asked, asked);
         }
         Q_EMIT detailsFound(details);
     });
@@ -474,6 +476,13 @@ void Library::check()
     });
 }
 
+void Library::checkAgain()
+{
+    if (!m_checkError.isEmpty()) {
+        check();
+    }
+}
+
 void Library::setRemoteEnabled(const QString &name, bool enabled)
 {
     ask(m_reader, [name, enabled](FlatpakWorker &worker) {
@@ -487,6 +496,63 @@ void Library::askDetails(const QString &id, const QString &remote, const QString
     ask(m_reader, [remote, ref](FlatpakWorker &worker) {
         worker.askDetails(remote, ref);
     });
+}
+
+QString Library::metadata(const QString &id) const
+{
+    const InstalledRef *ref = find(id);
+    QFile file(ref ? ref->folder + "/metadata"_L1 : QString());
+    return ref && file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()) : QString();
+}
+
+QVariantMap Library::permissions(const QString &id) const
+{
+    const QString asked = metadata(id);
+    return asked.isEmpty() ? QVariantMap() : Permissions::report(m_overrides.current(id, asked), m_overrides.original(id, asked));
+}
+
+void Library::permissionsWritten(const QString &error)
+{
+    if (!error.isEmpty()) {
+        Q_EMIT failed(i18nc("@info:status %1 is the error", "The permissions could not be changed: %1", error));
+    }
+    // Also then: the switch that was moved has to go back.
+    ++m_permissionsRevision;
+    Q_EMIT permissionsChanged();
+}
+
+void Library::setPermission(const QString &id, const QString &kind, const QString &name, const QString &value)
+{
+    if (const QString asked = metadata(id); !asked.isEmpty()) {
+        permissionsWritten(m_overrides.set(id, asked, kind, name, value));
+    }
+}
+
+bool Library::isValidPermission(const QString &kind, const QString &name, const QString &value) const
+{
+    return PermissionSet::isValid(kind, name, value);
+}
+
+void Library::restorePermission(const QString &id, const QString &kind, const QString &name)
+{
+    permissionsWritten(m_overrides.restore(id, kind, name));
+}
+
+void Library::restorePermissions(const QString &id)
+{
+    permissionsWritten(m_overrides.restoreAll(id));
+}
+
+QString Library::folderOf(const QUrl &address)
+{
+    const QString path = address.toLocalFile();
+    const QString home = QDir::homePath();
+    return path == home ? u"home"_s : path.startsWith(home + u'/') ? u'~' + path.mid(home.size()) : path;
+}
+
+int Library::permissionsRevision() const
+{
+    return m_permissionsRevision;
 }
 
 QString Library::sizeText(qint64 size)

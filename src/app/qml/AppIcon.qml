@@ -11,15 +11,12 @@ Item {
     implicitWidth: size
     implicitHeight: size
 
-    Image {
+    Picture {
         id: image
         anchors.fill: parent
         source: icon.source
         sourceSize: Qt.size(icon.size * Screen.devicePixelRatio, icon.size * Screen.devicePixelRatio)
-        fillMode: Image.PreserveAspectFit
-        asynchronous: true
-        smooth: true
-        mipmap: true
+        quiet: true
     }
     Kirigami.Icon {
         anchors.fill: parent

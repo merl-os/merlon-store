@@ -120,13 +120,10 @@ Item {
                     visible: picture.status === Image.Ready && parent.width > 640
                     radius: 8
                     color: "transparent"
-                    Image {
+                    Picture {
                         id: picture
                         anchors.fill: parent
                         source: slide.app.screenshot
-                        asynchronous: true
-                        fillMode: Image.PreserveAspectFit
-                        mipmap: true
                     }
                 }
             }

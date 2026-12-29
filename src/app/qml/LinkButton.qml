@@ -5,6 +5,8 @@ import QtQuick.Templates as T
 T.AbstractButton {
     id: link
 
+    property color color: Look.accent
+
     implicitWidth: label.implicitWidth
     implicitHeight: label.implicitHeight
     hoverEnabled: true
@@ -15,7 +17,7 @@ T.AbstractButton {
     contentItem: Label {
         id: label
         small: true
-        color: Look.accent
+        color: link.color
         opacity: link.down ? 0.7 : 1
         font.underline: link.hovered || link.visualFocus
         text: link.text

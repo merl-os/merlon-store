@@ -16,6 +16,9 @@ KDE Frameworks 6, straight on top of libflatpak.
   its page lets you choose. Each application says where it comes from.
 - **The page of each application**: pictures, description, rating, what is new, how much has to be downloaded (with the
   components that are missing) and, in plain words, what it can reach outside its sandbox.
+- **Permissions**, as in Flatseal. The page of an installed application leads to them: the network, your files, the sound, the
+  devices and leaving the sandbox are in sight, and everything else that Flatpak knows is under “Advanced”. What you
+  change is marked, and can be left as it came. They are kept where `flatpak override` keeps them.
 - **Search**, as you type and without minding accents.
 - **System.** RPM packages, apart from the rest because they work in another way: they change the system. You choose
   several, they are applied together with `rpm-ostree`, and they are used after restarting. It is only shown where there
@@ -70,6 +73,8 @@ binary of each developer. The “Verified” badge is only for what Flathub has 
   the real one.
 - Installing for all the accounts, which asks for the password, has not been tested.
 - You can read ratings, but not write reviews.
+- The answers to what applications ask while they are open (camera, location, screen) are not among the permissions: they are in
+  the settings of Plasma.
 
 ## Licence
 

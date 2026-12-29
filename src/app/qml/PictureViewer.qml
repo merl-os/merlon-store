@@ -35,19 +35,17 @@ QQC2.Popup {
             onTapped: viewer.close()
         }
         // The small one, which is already there, while the large one comes.
-        Image {
+        Picture {
+            id: small
             anchors.fill: large
             visible: large.status !== Image.Ready
             source: viewer.opened ? viewer.picture?.thumbnail ?? "" : ""
-            fillMode: Image.PreserveAspectFit
         }
-        Image {
+        Picture {
             id: large
+            quiet: small.visible
             anchors { fill: parent; margins: 64 }
             source: viewer.opened ? viewer.picture?.image ?? "" : ""
-            asynchronous: true
-            mipmap: true
-            fillMode: Image.PreserveAspectFit
         }
         Label {
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 22 }

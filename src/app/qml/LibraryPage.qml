@@ -184,6 +184,11 @@ ScrollPage {
                     onClicked: Library.open(app.modelData.id)
                 }
                 IconButton {
+                    icon.name: "configure"
+                    text: i18nc("@action:button", "Permissions")
+                    onClicked: page.opened("permissions/" + app.modelData.id)
+                }
+                IconButton {
                     icon.name: "edit-delete"
                     text: i18nc("@action:button", "Uninstall")
                     onClicked: page.removeDialog.ask(app.modelData.id, app.modelData.name)

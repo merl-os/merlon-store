@@ -42,15 +42,19 @@ void Curated::ask(const QString &list, const QString &address)
         file.open(QIODevice::ReadOnly) && take(list, file.readAll()) && QFileInfo(file).lastModified().secsTo(QDateTime::currentDateTime()) < s_hours * 3600) {
         return;
     }
+    if (m_asking.contains(list)) {
+        return;
+    }
+    m_asking.append(list);
     QNetworkRequest request{QUrl(address)};
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     QNetworkReply *reply = m_network.get(request);
     connect(reply, &QNetworkReply::finished, this, [this, reply, list, path] {
         reply->deleteLater();
-        const QByteArray answer = reply->readAll();
-        if (reply->error() != QNetworkReply::NoError || !take(list, answer)) {
+        m_asking.removeAll(list);
+        const QByteArray answer = reply->error() == QNetworkReply::NoError ? reply->readAll() : QByteArray();
+        if (answer.isEmpty() || !take(list, answer)) {
             qWarning("%s: %s", qPrintable(list), qPrintable(reply->errorString()));
-            ++m_failures;
         } else {
             QDir().mkpath(m_cache);
             if (QSaveFile file(path); file.open(QIODevice::WriteOnly)) {
@@ -118,6 +122,11 @@ bool Curated::take(const QString &list, const QByteArray &answer)
     return true;
 }
 
+QNetworkAccessManager *Curated::network()
+{
+    return &m_network;
+}
+
 QStringList Curated::featured() const
 {
     QStringList result = m_week;
@@ -141,11 +150,6 @@ QStringList Curated::trending() const
 QStringList Curated::recent() const
 {
     return m_lists.value(u"recent"_s);
-}
-
-bool Curated::isOffline() const
-{
-    return m_failures > 0 && m_lists.isEmpty();
 }
 
 const QHash<QString, int> &Curated::installs() const

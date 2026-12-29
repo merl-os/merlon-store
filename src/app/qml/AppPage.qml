@@ -22,6 +22,10 @@ ScrollPage {
     readonly property bool installed: status.state === "installed" || status.state === "update"
     /** Sizes and permissions. They take a while to come. */
     property var facts: ({})
+    /** What it asks for; if it is installed, what it has now. */
+    readonly property var permissions: (Library.permissionsRevision, installed ? Library.permissions(appId) : facts.permissions) ?? {}
+    readonly property int level: permissions.level ?? 0
+    readonly property color levelColor: level === 2 ? Look.negative : level === 1 ? Look.neutral : Look.positive
 
     function askFacts() {
         facts = {};
@@ -34,6 +38,7 @@ ScrollPage {
         contentY = 0;
         remote = Library.remoteOf(appId);
         more.checked = false;
+        all.checked = false;
     }
     readonly property string which: known ? app.ref + app.remote : ""
     onWhichChanged: askFacts()
@@ -46,6 +51,15 @@ ScrollPage {
         function onDetailsFound(details) {
             if (details.id === page.appId && details.remote === page.app.remote) {
                 page.facts = details;
+            }
+        }
+    }
+
+    Connections {
+        target: Connection
+        function onAttemptChanged() {
+            if (page.facts.error) {
+                page.askFacts();
             }
         }
     }
@@ -148,6 +162,13 @@ ScrollPage {
                     visible: page.known
                     remote: page.app.remote ?? ""
                 }
+                LinkButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: access.known
+                    color: page.levelColor
+                    text: page.level === 2 ? i18nc("@info what an application can reach", "Broad access") : page.level === 1 ? i18nc("@info what an application can reach", "Some access") : i18nc("@info what an application can reach", "Isolated")
+                    onClicked: page.contentY = Math.max(0, Math.min(access.y + 12, page.contentHeight - page.height))
+                }
             }
         }
         Column {
@@ -205,13 +226,10 @@ ScrollPage {
             text: modelData.caption || i18nc("@action:button", "See the picture")
             onClicked: viewer.show(index)
             contentItem: Item {
-                Image {
+                Picture {
                     anchors.fill: parent
                     anchors.margins: 1
                     source: shot.modelData.thumbnail
-                    asynchronous: true
-                    mipmap: true
-                    fillMode: Image.PreserveAspectFit
                 }
             }
         }
@@ -258,21 +276,25 @@ ScrollPage {
         }
     }
     Panel {
+        id: access
         title: i18nc("@title:group", "Permissions")
-        detail: i18nc("@info", "What it can reach outside its sandbox")
-        visible: (page.facts.permissions ?? []).length > 0
+        detail: !known ? i18nc("@info", "They could not be read. They will be here when there is a connection")
+            : page.level === 2 ? i18nc("@info", "It can reach sensitive parts of your computer. Use it only if you trust its developer")
+            : page.level === 1 ? i18nc("@info", "It can reach some things outside its sandbox") : i18nc("@info", "It is isolated from the rest of your computer")
+        readonly property bool known: (page.permissions.summary ?? []).length > 0
+        visible: known || Boolean(page.facts.error)
         Flow {
             width: parent.width
             spacing: 10
             Repeater {
-                model: page.facts.permissions ?? []
+                model: page.permissions.summary ?? []
                 Rectangle {
                     id: permission
                     required property var modelData
                     readonly property color tint: modelData.level === 2 ? Look.negative : modelData.level === 1 ? Look.neutral : Look.ink
                     width: (parent.width - 10 * (columns - 1)) / columns
                     readonly property int columns: Math.max(1, Math.floor(parent.width / 300))
-                    height: 66
+                    height: Math.max(70, lines.height + 20)
                     radius: 6
                     color: modelData.level > 0 ? Qt.alpha(tint, 0.08) : Qt.alpha(Look.ink, 0.03)
                     Glyph {
@@ -284,6 +306,7 @@ ScrollPage {
                         color: permission.tint
                     }
                     Column {
+                        id: lines
                         x: 50
                         width: parent.width - x - 12
                         anchors.verticalCenter: parent.verticalCenter
@@ -296,11 +319,70 @@ ScrollPage {
                             small: true
                             dim: true
                             wrapMode: Text.Wrap
-                            maximumLineCount: 2
+                            maximumLineCount: 4
                             text: permission.modelData.detail
                         }
                     }
                 }
+            }
+        }
+        // Everything, as Flatpak calls it, for those who want to know.
+        Column {
+            width: parent.width
+            visible: all.checked && access.known
+            spacing: 6
+            Repeater {
+                model: !all.checked || !access.known ? [] : [
+                    {title: i18nc("@label permissions", "Folders"), entries: [...page.permissions.main.filter(entry => entry.kind === "filesystems"), ...page.permissions.folders]},
+                    ...page.permissions.groups.map(group => ({title: group.title, entries: [
+                        ...page.permissions.main.filter(entry => entry.kind === group.kind || entry.kind === "devices" && group.kind === "devices" || group.kind === "connections" && ["shared", "sockets"].includes(entry.kind)),
+                        ...group.entries]})),
+                ].map(group => ({title: group.title, text: group.entries.filter(entry => !["off", "none"].includes(entry.value))
+                    .map(entry => entry.kind === "environment" ? entry.name + "=" + (entry.value ?? "") : entry.value === "on" ? entry.name : entry.name + ":" + entry.value).join(",  ")})).filter(group => group.text)
+                Item {
+                    id: line
+                    required property var modelData
+                    width: parent?.width ?? 0
+                    height: Math.max(kind.height, names.height)
+                    Label {
+                        id: kind
+                        width: 210
+                        small: true
+                        dim: true
+                        text: line.modelData.title
+                    }
+                    Label {
+                        id: names
+                        x: 222
+                        width: parent.width - x
+                        small: true
+                        wrapMode: Text.Wrap
+                        elide: Text.ElideNone
+                        text: line.modelData.text
+                    }
+                }
+            }
+        }
+        Row {
+            visible: access.known
+            spacing: 22
+            QQC2.Button {
+                visible: page.installed
+                text: i18nc("@action:button", "Change permissions")
+                onClicked: page.opened("permissions/" + page.appId)
+            }
+            LinkButton {
+                id: all
+                anchors.verticalCenter: parent.verticalCenter
+                checkable: true
+                text: checked ? i18nc("@action:button", "Hide the details") : i18nc("@action:button", "Show all the details")
+            }
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                visible: !page.installed || page.permissions.changed > 0
+                small: true
+                dim: true
+                text: page.installed ? i18ncp("@info", "You have changed %1", "You have changed %1", page.permissions.changed ?? 0) : i18nc("@info", "You can change them when it is installed")
             }
         }
     }

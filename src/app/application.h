@@ -3,6 +3,7 @@
 #include "appearance.h"
 #include "applist.h"
 #include "catalog.h"
+#include "connection.h"
 #include "curated.h"
 #include "library.h"
 #include "settings.h"
@@ -34,6 +35,7 @@ public:
 
 private:
     const QString m_cache;
+    Connection m_connection;
     std::unique_ptr<QQmlNetworkAccessManagerFactory> m_network;
     Settings m_settings;
     Appearance m_appearance;

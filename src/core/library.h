@@ -1,10 +1,12 @@
 #pragma once
 
 #include "flatpakworker.h"
+#include "permissions.h"
 
 #include <QHash>
 #include <QObject>
 #include <QThread>
+#include <QUrl>
 #include <QVariantList>
 
 /**
@@ -31,6 +33,8 @@ class Library : public QObject
     Q_PROPERTY(bool everyone READ isForEveryone WRITE setForEveryone NOTIFY everyoneChanged)
     /** Maps with: name, title, url, user, enabled. */
     Q_PROPERTY(QVariantList remotes READ remotes NOTIFY remotesChanged)
+    /** Changes whenever permissions() may say something else. */
+    Q_PROPERTY(int permissionsRevision READ permissionsRevision NOTIFY permissionsChanged)
 public:
     /** The parameters are those of FlatpakWorker. */
     explicit Library(const QString &userFolder = {}, bool withSystem = true, QObject *parent = nullptr);
@@ -70,9 +74,23 @@ public:
     Q_INVOKABLE void clearFinished();
     Q_INVOKABLE void open(const QString &id);
     Q_INVOKABLE void check();
+    /** Again, if the last time it could not. */
+    void checkAgain();
     Q_INVOKABLE void setRemoteEnabled(const QString &name, bool enabled);
     /** The answer comes with detailsFound(). */
     Q_INVOKABLE void askDetails(const QString &id, const QString &remote, const QString &ref);
+
+    /** What a program that is installed can do now; empty if it is not. @see Permissions::report */
+    Q_INVOKABLE QVariantMap permissions(const QString &id) const;
+    /** Of any kind of PermissionSet. It is used from the next time that the program is opened. */
+    Q_INVOKABLE void setPermission(const QString &id, const QString &kind, const QString &name, const QString &value);
+    Q_INVOKABLE bool isValidPermission(const QString &kind, const QString &name, const QString &value) const;
+    /** As it came. */
+    Q_INVOKABLE void restorePermission(const QString &id, const QString &kind, const QString &name);
+    Q_INVOKABLE void restorePermissions(const QString &id);
+    /** As Flatpak writes it: "~/Work" and not "file:///home/me/Work". */
+    Q_INVOKABLE static QString folderOf(const QUrl &address);
+    int permissionsRevision() const;
 
     static QString sizeText(qint64 size);
 
@@ -80,8 +98,9 @@ Q_SIGNALS:
     void changed();
     void remotesChanged();
     void everyoneChanged();
+    void permissionsChanged();
     void remotesListed(const QList<RemoteInfo> &remotes);
-    /** With: id, remote, download and installed (texts), permissions (@see Permissions), error. */
+    /** With: id, remote, download and installed (texts), permissions (@see Permissions::report), error. */
     void detailsFound(const QVariantMap &details);
     void failed(const QString &message);
 
@@ -106,6 +125,8 @@ private:
     void add(const FlatpakJob &job, const QString &name, bool withData = false);
     void finish(quint64 number, bool cancelled, const QString &error);
     void change();
+    QString metadata(const QString &id) const;
+    void permissionsWritten(const QString &error);
     Job *job(quint64 number);
     const InstalledRef *find(const QString &id) const;
     template<typename Function>
@@ -124,6 +145,8 @@ private:
     QString m_checkError;
     quint64 m_last = 0;
     int m_revision = 0;
+    int m_permissionsRevision = 0;
+    const Overrides m_overrides;
     bool m_checking = false;
     bool m_everyone = false;
 };

@@ -3,6 +3,7 @@ add_library(appstore_core STATIC
     applist.cpp
     appstream.cpp
     catalog.cpp
+    connection.cpp
     curated.cpp
     flatpakworker.cpp
     library.cpp

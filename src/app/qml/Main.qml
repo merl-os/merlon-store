@@ -20,7 +20,7 @@ QQC2.ApplicationWindow {
     property bool leaving: false
 
     function open(where: string) {
-        const sections = ["home", "apps", "games", "system", "library", "settings", "app", "search", "list"];
+        const sections = ["home", "apps", "games", "system", "library", "settings", "app", "permissions", "search", "list"];
         const section = where.split("/")[0];
         if (!sections.includes(section) || where === page || (section === "system" && !SystemPackages.available)) {
             return;
@@ -141,7 +141,7 @@ QQC2.ApplicationWindow {
         NavRail {
             id: rail
             anchors { left: parent.left; top: title.bottom; bottom: parent.bottom }
-            page: window.section === "app" || window.section === "search" || window.section === "list" ? "" : window.section
+            page: ["app", "permissions", "search", "list"].includes(window.section) ? "" : window.section
             onOpened: page => {
                 title.searchText = "";
                 window.open(page);
@@ -161,86 +161,94 @@ QQC2.ApplicationWindow {
             border.color: Look.line
             clip: true
 
-            Page {
-                anchors.fill: parent
-                anchors.margins: 1
-                open: window.section === "home"
-                sourceComponent: HomePage {
-                    onOpened: where => window.open(where)
-                }
+            ConnectionBar {
+                id: connection
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 1 }
+                topLeftRadius: 7
             }
-            Page {
-                anchors.fill: parent
-                anchors.margins: 1
-                open: window.section === "apps"
-                sourceComponent: BrowsePage {
-                    games: false
-                    category: window.section === "apps" ? window.part : category
-                    onOpened: where => window.open(where)
+            Item {
+                anchors { left: parent.left; right: parent.right; top: connection.bottom; bottom: parent.bottom; margins: 1 }
+
+                Page {
+                    anchors.fill: parent
+                    open: window.section === "home"
+                    sourceComponent: HomePage {
+                        onOpened: where => window.open(where)
+                    }
                 }
-            }
-            Page {
-                anchors.fill: parent
-                anchors.margins: 1
-                open: window.section === "games"
-                sourceComponent: BrowsePage {
-                    games: true
-                    category: window.section === "games" ? window.part : category
-                    onOpened: where => window.open(where)
+                Page {
+                    anchors.fill: parent
+                    open: window.section === "apps"
+                    sourceComponent: BrowsePage {
+                        games: false
+                        category: window.section === "apps" ? window.part : category
+                        onOpened: where => window.open(where)
+                    }
                 }
-            }
-            Page {
-                anchors.fill: parent
-                anchors.margins: 1
-                open: window.section === "list"
-                sourceComponent: ListPage {
-                    list: window.section === "list" ? window.part : list
-                    onOpened: where => window.open(where)
+                Page {
+                    anchors.fill: parent
+                    open: window.section === "games"
+                    sourceComponent: BrowsePage {
+                        games: true
+                        category: window.section === "games" ? window.part : category
+                        onOpened: where => window.open(where)
+                    }
                 }
-            }
-            Page {
-                anchors.fill: parent
-                anchors.margins: 1
-                open: window.section === "search"
-                sourceComponent: SearchPage {
-                    query: window.section === "search" ? window.part : query
-                    onOpened: where => window.open(where)
+                Page {
+                    anchors.fill: parent
+                    open: window.section === "list"
+                    sourceComponent: ListPage {
+                        list: window.section === "list" ? window.part : list
+                        onOpened: where => window.open(where)
+                    }
                 }
-            }
-            Page {
-                anchors.fill: parent
-                anchors.margins: 1
-                open: window.section === "app"
-                sourceComponent: AppPage {
-                    appId: window.section === "app" ? window.part : appId
-                    confirmDialog: confirm
-                    removeDialog: removal
-                    onOpened: where => window.open(where)
+                Page {
+                    anchors.fill: parent
+                    open: window.section === "search"
+                    sourceComponent: SearchPage {
+                        query: window.section === "search" ? window.part : query
+                        onOpened: where => window.open(where)
+                    }
                 }
-            }
-            Page {
-                anchors.fill: parent
-                anchors.margins: 1
-                open: window.section === "library"
-                sourceComponent: LibraryPage {
-                    removeDialog: removal
-                    onOpened: where => window.open(where)
+                Page {
+                    anchors.fill: parent
+                    open: window.section === "app"
+                    sourceComponent: AppPage {
+                        appId: window.section === "app" ? window.part : appId
+                        confirmDialog: confirm
+                        removeDialog: removal
+                        onOpened: where => window.open(where)
+                    }
                 }
-            }
-            Page {
-                anchors.fill: parent
-                anchors.margins: 1
-                open: window.section === "system"
-                sourceComponent: SystemPage {
-                    asked: window.section === "system" ? window.part : asked
-                    confirmDialog: confirm
+                Page {
+                    anchors.fill: parent
+                    open: window.section === "library"
+                    sourceComponent: LibraryPage {
+                        removeDialog: removal
+                        onOpened: where => window.open(where)
+                    }
                 }
-            }
-            Page {
-                anchors.fill: parent
-                anchors.margins: 1
-                open: window.section === "settings"
-                sourceComponent: SettingsPage {}
+                Page {
+                    anchors.fill: parent
+                    open: window.section === "system"
+                    sourceComponent: SystemPage {
+                        asked: window.section === "system" ? window.part : asked
+                        confirmDialog: confirm
+                    }
+                }
+                Page {
+                    anchors.fill: parent
+                    open: window.section === "settings"
+                    sourceComponent: SettingsPage {}
+                }
+                Page {
+                    anchors.fill: parent
+                    open: window.section === "permissions"
+                    sourceComponent: PermissionsPage {
+                        appId: window.section === "permissions" ? window.part : appId
+                        confirmDialog: confirm
+                    }
+                }
             }
         }
 

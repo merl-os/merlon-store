@@ -94,7 +94,8 @@ InstalledRef describe(FlatpakInstalledRef *installed, bool user)
     result.app = flatpak_ref_get_kind(ref) == FLATPAK_REF_KIND_APP;
     result.user = user;
     result.size = qint64(flatpak_installed_ref_get_installed_size(installed));
-    result.date = QFileInfo(QString::fromUtf8(flatpak_installed_ref_get_deploy_dir(installed))).lastModified();
+    result.folder = QString::fromUtf8(flatpak_installed_ref_get_deploy_dir(installed));
+    result.date = QFileInfo(result.folder).lastModified();
     return result;
 }
 

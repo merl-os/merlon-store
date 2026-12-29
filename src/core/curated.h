@@ -19,18 +19,17 @@ class Curated : public QObject
     Q_PROPERTY(QStringList popular READ popular NOTIFY changed)
     Q_PROPERTY(QStringList trending READ trending NOTIFY changed)
     Q_PROPERTY(QStringList recent READ recent NOTIFY changed)
-    Q_PROPERTY(bool offline READ isOffline NOTIFY changed)
 public:
     explicit Curated(const QString &cache, QObject *parent = nullptr);
 
     /** Shows what was kept, and asks for what is old. */
     void load();
+    QNetworkAccessManager *network();
 
     QStringList featured() const;
     QStringList popular() const;
     QStringList trending() const;
     QStringList recent() const;
-    bool isOffline() const;
     /** Last month and on Flathub, of the most popular ones. */
     const QHash<QString, int> &installs() const;
     /** Opinions of the users of all distributions, on odrs.gnome.org: a map with stars (0 to 5) and votes. */
@@ -52,5 +51,5 @@ private:
     QHash<QString, QStringList> m_lists;
     QHash<QString, int> m_installs;
     QHash<QString, std::pair<float, int>> m_ratings;
-    int m_failures = 0;
+    QStringList m_asking;
 };

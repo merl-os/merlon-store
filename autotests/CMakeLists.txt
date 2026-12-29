@@ -1,5 +1,6 @@
 ecm_add_tests(
     catalogtest.cpp
+    connectiontest.cpp
     curatedtest.cpp
     librarytest.cpp
     permissionstest.cpp
