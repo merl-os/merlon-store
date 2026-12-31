@@ -22,7 +22,8 @@ KDE Frameworks 6, straight on top of libflatpak.
 - **Search**, as you type and without minding accents.
 - **System.** RPM packages, apart from the rest because they work in another way: they change the system. You choose
   several, they are applied together with `rpm-ostree`, and they are used after restarting. It is only shown where there
-  is `rpm-ostree`.
+  is `rpm-ostree`. They are updated together with the system, which is up to the Settings of
+  [Merlon](https://github.com/merl-os/merlon-control-panel): the store only announces and installs those of the applications.
 - **Library.** What is installed, what is being downloaded and what has a new version. A notification says so once a day,
   also with the store closed.
 - **Settings.** Light, dark or system theme, installing for all the accounts, and which sources are used.

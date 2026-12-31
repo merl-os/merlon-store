@@ -279,8 +279,8 @@ msgid "Pictures and recommendations are missing. If you use a firewall that asks
 msgstr "Faltan imágenes y recomendaciones. Si usa un cortafuegos que pregunta por cada programa, como OpenSnitch, permita la Tienda."
 
 msgctxt "@info"
-msgid "RPM packages from the repositories of the system, for what cannot work as an app"
-msgstr "Paquetes RPM de los repositorios del sistema, para lo que no puede funcionar como aplicación"
+msgid "RPM packages from the repositories of the system, for what cannot work as an app. They are updated together with the system."
+msgstr "Paquetes RPM de los repositorios del sistema, para lo que no puede funcionar como aplicación. Se actualizan junto con el sistema."
 
 msgctxt "@info"
 msgid "Select which app theme to display"
