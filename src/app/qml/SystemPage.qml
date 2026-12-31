@@ -35,7 +35,7 @@ Item {
                 width: parent.width
                 dim: true
                 wrapMode: Text.Wrap
-                text: i18nc("@info", "RPM packages from the repositories of the system, for what cannot work as an app")
+                text: i18nc("@info", "RPM packages from the repositories of the system, for what cannot work as an app. They are updated together with the system.")
             }
         }
         Rectangle {
