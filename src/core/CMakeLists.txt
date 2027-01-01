@@ -7,6 +7,7 @@ add_library(appstore_core STATIC
     curated.cpp
     flatpakworker.cpp
     library.cpp
+    ostree.cpp
     permissions.cpp
     systempackages.cpp
 )

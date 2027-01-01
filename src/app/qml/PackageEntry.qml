@@ -72,7 +72,7 @@ Rectangle {
         QQC2.Button {
             anchors.verticalCenter: parent.verticalCenter
             visible: entry.pack.state !== "base"
-            enabled: !SystemPackages.applying
+            enabled: !SystemPackages.working
             text: switch (entry.pack.state) {
                 case "added":
                 case "adding": return i18nc("@action:button", "Remove");

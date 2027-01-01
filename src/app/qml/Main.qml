@@ -16,13 +16,16 @@ QQC2.ApplicationWindow {
     readonly property string part: page.includes("/") ? page.slice(page.indexOf("/") + 1) : ""
     readonly property bool maximized: visibility === Window.Maximized || visibility === Window.FullScreen
     /** It goes on with what it has started, and then quits. */
-    readonly property bool busy: Library.active > 0 || SystemPackages.applying
+    readonly property bool busy: Library.active > 0 || SystemPackages.working
     property bool leaving: false
 
     function open(where: string) {
-        const sections = ["home", "apps", "games", "system", "library", "settings", "app", "permissions", "search", "list"];
+        if (where === "system" || where.startsWith("system/")) {
+            where = "packages" + where.slice(6);
+        }
+        const sections = ["home", "apps", "games", "packages", "library", "settings", "app", "permissions", "search", "list"];
         const section = where.split("/")[0];
-        if (!sections.includes(section) || where === page || (section === "system" && !SystemPackages.available)) {
+        if (!sections.includes(section) || where === page || (section === "packages" && !SystemPackages.available)) {
             return;
         }
         // Each letter that is typed is not a place to go back to.
@@ -230,9 +233,9 @@ QQC2.ApplicationWindow {
                 }
                 Page {
                     anchors.fill: parent
-                    open: window.section === "system"
-                    sourceComponent: SystemPage {
-                        asked: window.section === "system" ? window.part : asked
+                    open: window.section === "packages"
+                    sourceComponent: PackagesPage {
+                        asked: window.section === "packages" ? window.part : asked
                         confirmDialog: confirm
                     }
                 }
