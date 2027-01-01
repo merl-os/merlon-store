@@ -20,7 +20,7 @@ class Library : public QObject
     Q_PROPERTY(int revision READ revision NOTIFY changed)
     /** Programs, by name. Maps with: id, name, version, remote, user, ref, size, sizeText, date. */
     Q_PROPERTY(QVariantList installed READ installed NOTIFY changed)
-    /** The same, for those that have a new version. That of the shared components is a single one, without id. */
+    /** The same, for those that have a new version and are not already in a job. That of the shared components is a single one, without id. */
     Q_PROPERTY(QVariantList updates READ updates NOTIFY changed)
     /** Under way, waiting and finished a while ago, newest first. Maps with: number, id, name, kind, state, progress, error. */
     Q_PROPERTY(QVariantList jobs READ jobs NOTIFY changed)
@@ -128,6 +128,7 @@ private:
     QString metadata(const QString &id) const;
     void permissionsWritten(const QString &error);
     Job *job(quint64 number);
+    bool hasActiveJob(const InstalledRef &ref) const;
     const InstalledRef *find(const QString &id) const;
     template<typename Function>
     void ask(FlatpakWorker &worker, Function function);

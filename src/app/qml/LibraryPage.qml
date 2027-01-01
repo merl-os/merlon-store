@@ -13,6 +13,7 @@ ScrollPage {
     property string filter
     property string order: "name"
 
+    readonly property bool updating: Library.jobs.some(job => job.kind === "update" && (job.state === "queued" || job.state === "working"))
     readonly property var shown: {
         const text = filter.toLowerCase();
         const apps = Library.installed.filter(app => app.name.toLowerCase().includes(text) || app.id.toLowerCase().includes(text));
@@ -94,6 +95,7 @@ ScrollPage {
 
     Column {
         width: parent.width
+        visible: Library.updates.length > 0 || Boolean(Library.checkError) || !page.updating
         spacing: 4
         Item {
             width: parent.width

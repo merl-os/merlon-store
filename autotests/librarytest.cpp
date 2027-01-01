@@ -6,6 +6,8 @@
 #include <QSignalSpy>
 #include <QTest>
 
+#include <algorithm>
+
 using namespace Qt::StringLiterals;
 
 /** Installs, updates and removes, with the real Flatpak and a repository made here. */
@@ -163,6 +165,77 @@ private Q_SLOTS:
         QTRY_COMPARE(state(m_id), u"none"_s);
         QTRY_VERIFY(!QFileInfo::exists(data + m_id));
         QVERIFY(QFileInfo::exists(data + "org.test.Other/config"_L1));
+        QCOMPARE(failures.size(), 0);
+    }
+
+    /** What is being updated leaves updates() while active, and returns if cancelled. */
+    void updatingNotPending()
+    {
+        const QString painter = u"org.test.Painter"_s;
+        QSignalSpy failures(m_library.get(), &Library::failed);
+        install(m_id);
+        install(painter);
+        QTRY_COMPARE(state(m_id), u"installed"_s);
+        QTRY_COMPARE(state(painter), u"installed"_s);
+
+        QVERIFY(m_repository->addApp(m_id, u"Writer"_s, "3.0"));
+        QVERIFY(m_repository->addApp(painter, u"Painter"_s, "4.0"));
+        QVERIFY(m_repository->updateRuntime("v2"));
+        QVERIFY(m_repository->publish());
+        m_library->check();
+        QTRY_VERIFY(!m_library->isChecking());
+        QCOMPARE(m_library->updates().size(), 3);
+
+        // Both apps leave pending updates as soon as their jobs are queued; only shared components remain.
+        m_library->update(m_id);
+        m_library->update(painter);
+        QCOMPARE(m_library->active(), 2);
+        QCOMPARE(m_library->updates().size(), 1);
+        QCOMPARE(m_library->updates()[0].toMap()[u"id"_s].toString(), QString());
+
+        // Cancelling the queued app puts it back in pending updates while the first one finishes.
+        m_library->cancelApp(painter);
+        QTRY_COMPARE(m_library->active(), 0);
+        QCOMPARE(state(m_id), u"installed"_s);
+        QCOMPARE(state(painter), u"update"_s);
+        const QVariantList remaining = m_library->updates();
+        QVERIFY(std::ranges::any_of(remaining, [&](const QVariant &item) {
+            return item.toMap()[u"id"_s].toString() == painter;
+        }));
+        QVERIFY(std::ranges::none_of(remaining, [&](const QVariant &item) {
+            return item.toMap()[u"id"_s].toString() == m_id;
+        }));
+
+        // Update all hides both apps and shared components immediately.
+        QVERIFY(m_repository->updateRuntime("v3"));
+        QVERIFY(m_repository->publish());
+        m_library->check();
+        QTRY_VERIFY(!m_library->isChecking());
+        QCOMPARE(m_library->updates().size(), 2);
+        m_library->updateAll();
+        QCOMPARE(m_library->active(), 2);
+        QVERIFY(m_library->updates().isEmpty());
+        QTRY_COMPARE(m_library->active(), 0);
+        QCOMPARE(state(painter), u"installed"_s);
+        QVERIFY(m_library->updates().isEmpty());
+
+        // Shared components alone also leave pending updates while updating.
+        QVERIFY(m_repository->updateRuntime("v4"));
+        QVERIFY(m_repository->publish());
+        m_library->check();
+        QTRY_VERIFY(!m_library->isChecking());
+        QCOMPARE(m_library->updates().size(), 1);
+        QCOMPARE(m_library->updates()[0].toMap()[u"id"_s].toString(), QString());
+        m_library->update(QString());
+        QCOMPARE(m_library->active(), 1);
+        QVERIFY(m_library->updates().isEmpty());
+        QTRY_COMPARE(m_library->active(), 0);
+        QVERIFY(m_library->updates().isEmpty());
+
+        m_library->remove(m_id, false);
+        m_library->remove(painter, false);
+        QTRY_COMPARE(state(m_id), u"none"_s);
+        QTRY_COMPARE(state(painter), u"none"_s);
         QCOMPARE(failures.size(), 0);
     }
 

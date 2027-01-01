@@ -75,7 +75,7 @@ Library::Library(const QString &userFolder, bool withSystem, QObject *parent)
             // What was updated or removed in the meantime.
             m_updates.removeIf([&](const InstalledRef &update) {
                 return std::ranges::none_of(refs, [&](const InstalledRef &ref) {
-                    return ref.ref == update.ref && ref.user == update.user && ref.date == update.date;
+                    return ref.ref == update.ref && ref.user == update.user && ref.folder == update.folder && ref.date == update.date;
                 });
             });
             change();
@@ -182,6 +182,9 @@ QVariantList Library::updates() const
     qint64 size = 0;
     int components = 0;
     for (const InstalledRef &ref : m_updates) {
+        if (hasActiveJob(ref)) {
+            continue;
+        }
         if (ref.app) {
             result.append(describe(ref));
         } else {
@@ -319,6 +322,16 @@ Library::Job *Library::job(quint64 number)
     return found == m_jobs.end() ? nullptr : &*found;
 }
 
+bool Library::hasActiveJob(const InstalledRef &ref) const
+{
+    return std::ranges::any_of(m_jobs, [&](const Job &one) {
+        if (one.state != Queued && one.state != Working) {
+            return false;
+        }
+        return ref.app ? one.job.id == ref.id && one.job.user == ref.user : one.job.kind == FlatpakJob::Components && one.job.user == ref.user;
+    });
+}
+
 void Library::add(const FlatpakJob &wanted, const QString &name, bool withData)
 {
     const bool there = std::ranges::any_of(m_jobs, [&](const Job &one) {
@@ -347,6 +360,18 @@ void Library::finish(quint64 number, bool cancelled, const QString &error)
     }
     found->state = cancelled ? Cancelled : error.isEmpty() ? Done : Failed;
     found->error = error;
+    if (found->state == Done) {
+        // If nothing had to be changed, installedListed could not tell that it is now up to date.
+        if (found->job.kind == FlatpakJob::Update) {
+            m_updates.removeIf([&](const InstalledRef &update) {
+                return update.ref == found->job.ref && update.user == found->job.user;
+            });
+        } else if (found->job.kind == FlatpakJob::Components) {
+            m_updates.removeIf([&](const InstalledRef &update) {
+                return !update.app && update.user == found->job.user;
+            });
+        }
+    }
     if (found->state == Failed) {
         Q_EMIT failed(i18nc("@info:status %1 is an application", "%1: %2", found->name, error));
     }
