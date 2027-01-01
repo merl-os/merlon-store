@@ -179,6 +179,7 @@ private Q_SLOTS:
                                  "apps",
                                  "games",
                                  "library",
+                                 "packages",
                                  "settings",
                                  "system",
                                  "search/writer",

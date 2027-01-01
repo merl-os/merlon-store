@@ -197,10 +197,22 @@ msgstr[0] "%1 cambio elegido"
 msgstr[1] "%1 cambios elegidos"
 
 msgctxt "@info"
+msgid "%1 package"
+msgid_plural "%1 packages"
+msgstr[0] "%1 paquete"
+msgstr[1] "%1 paquetes"
+
+msgctxt "@info"
 msgid "%1 result"
 msgid_plural "%1 results"
 msgstr[0] "%1 resultado"
 msgstr[1] "%1 resultados"
+
+msgctxt "@info"
+msgid "%1 security fix"
+msgid_plural "%1 security fixes"
+msgstr[0] "%1 corrección de seguridad"
+msgstr[1] "%1 correcciones de seguridad"
 
 msgctxt "@info"
 msgid "A new version of the system will be prepared with these changes. It takes a few minutes, you can go on working, and it is used the next time that you restart."
@@ -269,6 +281,10 @@ msgstr "Versiones oficiales de los desarrolladores, empaquetadas por la comunida
 msgctxt "@info"
 msgid "Official versions that their developers publish for Linux, packaged by the community"
 msgstr "Versiones oficiales que sus desarrolladores publican para Linux, empaquetadas por la comunidad"
+
+msgctxt "@info"
+msgid "Operating system"
+msgstr "Sistema operativo"
 
 msgctxt "@info"
 msgid "Other programs that it can talk to, by their D-Bus name"
@@ -387,6 +403,10 @@ msgid "You can change them when it is installed"
 msgstr "Podrá cambiarlos cuando esté instalada"
 
 msgctxt "@info"
+msgid "You can make changes here once it ends."
+msgstr "Podrá hacer cambios aquí cuando termine."
+
+msgctxt "@info"
 msgid "You have changed %1"
 msgid_plural "You have changed %1"
 msgstr[0] "Ha cambiado %1"
@@ -490,6 +510,10 @@ msgctxt "@info licence"
 msgid "Proprietary"
 msgstr "Propietaria"
 
+msgctxt "@info operating system and version"
+msgid "%1, version %2"
+msgstr "%1, versión %2"
+
 msgctxt "@info over the name of an application"
 msgid "App of the day"
 msgstr "Aplicación del día"
@@ -497,6 +521,18 @@ msgstr "Aplicación del día"
 msgctxt "@info over the name of an application"
 msgid "Chosen this week"
 msgstr "Elegida esta semana"
+
+msgctxt "@info package and version that an update adds"
+msgid "%1  %2 (new)"
+msgstr "%1  %2 (nuevo)"
+
+msgctxt "@info package that an update removes"
+msgid "%1 (removed)"
+msgstr "%1 (eliminado)"
+
+msgctxt "@info packages that the user added to the system"
+msgid "Packages added to the system"
+msgstr "Paquetes añadidos al sistema"
 
 msgctxt "@info permission"
 msgid "Among all the times that it is open"
@@ -735,8 +771,16 @@ msgid "Reading the repositories…"
 msgstr "Leyendo los repositorios…"
 
 msgctxt "@info:progress"
+msgid "The system is finishing another change…"
+msgstr "El sistema está terminando otro cambio…"
+
+msgctxt "@info:progress"
 msgid "Uninstalling…"
 msgstr "Desinstalando…"
+
+msgctxt "@info:progress"
+msgid "Updating the system and its packages…"
+msgstr "Actualizando el sistema y sus paquetes…"
 
 msgctxt "@info:progress"
 msgid "Waiting…"
@@ -751,8 +795,8 @@ msgid "Look for updates, say it in a notification if there are any, and quit"
 msgstr "Buscar actualizaciones, avisar en una notificación si las hay y salir"
 
 msgctxt "@info:shell"
-msgid "Page to open: home, apps, games, system, library or settings; app/<id> or search/<text>; or the address of an application"
-msgstr "Página que se abre: home, apps, games, system, library o settings; app/<id> o search/<texto>; o la dirección de una aplicación"
+msgid "Page to open: home, apps, games, packages, library or settings; app/<id> or search/<text>; or the address of an application"
+msgstr "Página que se abre: home, apps, games, packages, library o settings; app/<id> o search/<texto>; o la dirección de una aplicación"
 
 msgctxt "@info:shell"
 msgid "Save a picture of the window to a file and quit"
@@ -789,6 +833,10 @@ msgstr "La Tienda no puede conectarse a Internet"
 msgctxt "@info:status"
 msgid "The picture could not be loaded"
 msgstr "No se ha podido cargar la imagen"
+
+msgctxt "@info:status"
+msgid "The system and its packages are up to date."
+msgstr "El sistema y sus paquetes están actualizados."
 
 msgctxt "@info:status"
 msgid "The system was not changed: %1"
@@ -983,20 +1031,16 @@ msgid "Home"
 msgstr "Inicio"
 
 msgctxt "@title page"
-msgid "Settings"
-msgstr "Configuración"
+msgid "Packages"
+msgstr "Paquetes"
 
 msgctxt "@title page"
-msgid "System packages"
-msgstr "Paquetes del sistema"
+msgid "Settings"
+msgstr "Configuración"
 
 msgctxt "@title page, %1 is an application"
 msgid "Permissions of %1"
 msgstr "Permisos de %1"
-
-msgctxt "@title page, packages of the operating system"
-msgid "System"
-msgstr "Sistema"
 
 msgctxt "@title page, what is installed and downloaded"
 msgid "Library"

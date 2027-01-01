@@ -45,7 +45,7 @@ int main(int argc, char **argv)
     about.setupCommandLine(&parser);
     parser.addPositionalArgument(
         u"page"_s,
-        i18nc("@info:shell", "Page to open: home, apps, games, system, library or settings; app/<id> or search/<text>; or the address of an application"),
+        i18nc("@info:shell", "Page to open: home, apps, games, packages, library or settings; app/<id> or search/<text>; or the address of an application"),
         u"[page]"_s);
     parser.addOption({u"screenshot"_s, i18nc("@info:shell", "Save a picture of the window to a file and quit"), u"file"_s});
     parser.addOption({u"after"_s, i18nc("@info:shell", "Seconds to wait before the picture"), u"seconds"_s, u"8"_s});

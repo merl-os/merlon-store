@@ -2,51 +2,45 @@
 
 #include "library.h"
 
+#include <KFormat>
 #include <KLocalizedString>
+#include <KOSRelease>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
-#include <QFileInfo>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
+#include <QLocale>
 #include <QProcess>
 #include <QRegularExpression>
-#include <QStandardPaths>
 #include <QUrl>
 
 using namespace Qt::StringLiterals;
 
 namespace
 {
-const auto s_ostree = u"rpm-ostree"_s;
-
 bool isName(const QString &name)
 {
     static const QRegularExpression valid(u"^[A-Za-z0-9_][A-Za-z0-9_.+-]*$"_s);
     return valid.match(name).hasMatch();
 }
-
-QStringList strings(const QJsonValue &value)
-{
-    return value.toVariant().toStringList();
-}
 }
 
 SystemPackages::SystemPackages(const QString &cache, const QString &marker, QObject *parent)
     : QObject(parent)
-    , m_available(QFileInfo::exists(marker) && !QStandardPaths::findExecutable(s_ostree).isEmpty())
+    , m_ostree(marker)
     , m_catalog(cache)
 {
     connect(&m_catalog, &Catalog::changed, this, &SystemPackages::change);
-    if (m_available) {
-        readStatus();
-    }
+    connect(&m_ostree, &Ostree::changed, this, &SystemPackages::change);
+    connect(&m_ostree, &Ostree::changesApplied, this, [this] {
+        m_install.clear();
+        m_remove.clear();
+    });
+    connect(&m_ostree, &Ostree::failed, this, &SystemPackages::failed);
 }
 
 bool SystemPackages::isAvailable() const
 {
-    return m_available;
+    return m_ostree.isAvailable();
 }
 
 SystemPackages::State SystemPackages::state() const
@@ -69,19 +63,96 @@ QStringList SystemPackages::toRemove() const
     return m_remove;
 }
 
+bool SystemPackages::isBusy() const
+{
+    return m_ostree.isBusy();
+}
+
+bool SystemPackages::isWorking() const
+{
+    return m_ostree.isChanging();
+}
+
 bool SystemPackages::isApplying() const
 {
-    return m_applying;
+    return m_ostree.activity() == Ostree::Activity::Applying;
+}
+
+bool SystemPackages::isUpgrading() const
+{
+    return m_ostree.activity() == Ostree::Activity::Upgrading;
+}
+
+bool SystemPackages::isCheckingUpdates() const
+{
+    return m_ostree.activity() == Ostree::Activity::Checking;
+}
+
+bool SystemPackages::isExternalBusy() const
+{
+    return m_ostree.isExternalBusy();
 }
 
 QString SystemPackages::step() const
 {
-    return m_step;
+    return m_ostree.step();
 }
 
 bool SystemPackages::isRestartPending() const
 {
-    return m_status.restartPending;
+    return m_ostree.status().restartPending;
+}
+
+QVariantMap SystemPackages::update() const
+{
+    const Ostree::Update &info = m_ostree.status().update;
+    if (!info.available) {
+        return {};
+    }
+    QStringList changes;
+    changes.reserve(info.changes.size());
+    for (const Ostree::Change &item : info.changes) {
+        switch (item.kind) {
+        case Ostree::Change::Kind::Upgraded:
+        case Ostree::Change::Kind::Downgraded:
+            changes << u"%1  %2 → %3"_s.arg(item.name, item.from, item.to);
+            break;
+        case Ostree::Change::Kind::Added:
+            changes << i18nc("@info package and version that an update adds", "%1  %2 (new)", item.name, item.to);
+            break;
+        case Ostree::Change::Kind::Removed:
+            changes << i18nc("@info package that an update removes", "%1 (removed)", item.name);
+            break;
+        }
+    }
+    QStringList detail;
+    if (!changes.isEmpty()) {
+        detail << i18ncp("@info", "%1 package", "%1 packages", int(changes.size()));
+    }
+    if (info.securityFixes > 0) {
+        detail << i18ncp("@info", "%1 security fix", "%1 security fixes", info.securityFixes);
+    }
+    const QString osName = KOSRelease().name().isEmpty() ? i18nc("@info", "Operating system") : KOSRelease().name();
+    const QString title = info.newBase ? (info.version.isEmpty() ? osName : i18nc("@info operating system and version", "%1, version %2", osName, info.version))
+                                       : i18nc("@info packages that the user added to the system", "Packages added to the system");
+    return {
+        {u"available"_s, true},
+        {u"newBase"_s, info.newBase},
+        {u"title"_s, title},
+        {u"detail"_s, detail.join(u"  ·  "_s)},
+        {u"changes"_s, changes},
+    };
+}
+
+QString SystemPackages::updateError() const
+{
+    return m_ostree.checkError();
+}
+
+QString SystemPackages::lastUpdateCheck() const
+{
+    const QDateTime checked = m_ostree.lastCheck();
+    return checked.isValid() ? KFormat().formatRelativeDateTime(checked, QLocale::ShortFormat) : QString();
 }
 
 int SystemPackages::revision() const
@@ -95,7 +166,7 @@ void SystemPackages::change()
     Q_EMIT changed();
 }
 
-void SystemPackages::run(const QString &program, const QStringList &arguments, const Done &done, bool withSteps)
+void SystemPackages::run(const QString &program, const QStringList &arguments, const Done &done)
 {
     auto process = new QProcess(this);
     // What they print is read here, and in English it does not change with the account.
@@ -103,20 +174,10 @@ void SystemPackages::run(const QString &program, const QStringList &arguments, c
     environment.insert(u"LC_ALL"_s, u"C.UTF-8"_s);
     process->setProcessEnvironment(environment);
     process->setStandardInputFile(QProcess::nullDevice());
-    if (withSteps) {
-        connect(process, &QProcess::readyReadStandardOutput, this, [this, process] {
-            while (process->canReadLine()) {
-                if (const QString line = QString::fromUtf8(process->readLine()).trimmed(); !line.isEmpty()) {
-                    m_step = line;
-                }
-            }
-            change();
-        });
-    }
     connect(process, &QProcess::finished, this, [process, done](int exitCode, QProcess::ExitStatus status) {
         process->deleteLater();
         const QStringList errors = QString::fromUtf8(process->readAllStandardError()).split(u'\n', Qt::SkipEmptyParts);
-        static const QRegularExpression prefix(u"^\\s*error:\\s*"_s);
+        static const QRegularExpression prefix(u"^\\s*error:\\s*"_s, QRegularExpression::CaseInsensitiveOption);
         done(status == QProcess::NormalExit ? exitCode : -1,
              process->readAllStandardOutput(),
              errors.isEmpty() ? QString() : errors.last().trimmed().remove(prefix));
@@ -132,7 +193,8 @@ void SystemPackages::run(const QString &program, const QStringList &arguments, c
 
 void SystemPackages::load()
 {
-    if (m_state == Loading || m_state == Ready || !m_available) {
+    m_ostree.refresh();
+    if (m_state == Loading || m_state == Ready || !isAvailable()) {
         return;
     }
     m_state = Loading;
@@ -169,6 +231,11 @@ void SystemPackages::load()
         });
 }
 
+void SystemPackages::refresh()
+{
+    m_ostree.refresh();
+}
+
 QHash<QString, SystemPackages::Package> SystemPackages::parsePackages(const QByteArray &output)
 {
     QHash<QString, Package> packages;
@@ -185,46 +252,18 @@ QHash<QString, SystemPackages::Package> SystemPackages::parsePackages(const QByt
     return packages;
 }
 
-SystemPackages::Status SystemPackages::parseStatus(const QByteArray &json)
-{
-    Status status;
-    const QJsonArray deployments = QJsonDocument::fromJson(json).object()["deployments"_L1].toArray();
-    if (deployments.isEmpty()) {
-        return status;
-    }
-    status.valid = true;
-    // The first one is that of the next time that the computer starts.
-    status.requested = strings(deployments.first()["requested-packages"_L1]);
-    status.restartPending = !deployments.first()["booted"_L1].toBool();
-    for (const QJsonValue &deployment : deployments) {
-        if (deployment["booted"_L1].toBool()) {
-            status.current = strings(deployment["requested-packages"_L1]);
-        }
-    }
-    return status;
-}
-
-void SystemPackages::readStatus()
-{
-    run(s_ostree, {u"status"_s, u"--json"_s}, [this](int, const QByteArray &output, const QString &) {
-        if (const Status status = parseStatus(output); status.valid) {
-            m_status = status;
-            change();
-        }
-    });
-}
-
 QVariantMap SystemPackages::package(const QString &name) const
 {
     const Package package = m_packages.value(name);
     const App *app = m_catalog.find(name);
+    const Ostree::Status &status = m_ostree.status();
     QString state = u"none"_s;
     if (m_install.contains(name)) {
         state = u"chosen"_s;
     } else if (m_remove.contains(name)) {
         state = u"removing"_s;
-    } else if (m_status.requested.contains(name)) {
-        state = m_status.current.contains(name) ? u"added"_s : u"adding"_s;
+    } else if (status.requested.contains(name)) {
+        state = status.current.contains(name) ? u"added"_s : u"adding"_s;
     } else if (m_base.contains(name)) {
         state = u"base"_s;
     }
@@ -244,7 +283,7 @@ QVariantMap SystemPackages::package(const QString &name) const
 
 QVariantList SystemPackages::added() const
 {
-    QStringList names = m_status.requested;
+    QStringList names = m_ostree.status().requested;
     names.sort(Qt::CaseInsensitive);
     QVariantList result;
     for (const QString &name : std::as_const(names)) {
@@ -329,10 +368,10 @@ QVariantList SystemPackages::suggestions() const
 
 void SystemPackages::choose(const QString &name)
 {
-    if (m_applying || !isName(name)) {
+    if (isWorking() || !isName(name)) {
         return;
     }
-    if (m_remove.removeAll(name) == 0 && !m_install.contains(name) && !m_status.requested.contains(name)) {
+    if (m_remove.removeAll(name) == 0 && !m_install.contains(name) && !m_ostree.status().requested.contains(name)) {
         m_install.append(name);
     }
     change();
@@ -340,10 +379,10 @@ void SystemPackages::choose(const QString &name)
 
 void SystemPackages::chooseRemoval(const QString &name)
 {
-    if (m_applying) {
+    if (isWorking()) {
         return;
     }
-    if (m_install.removeAll(name) == 0 && !m_remove.contains(name) && m_status.requested.contains(name)) {
+    if (m_install.removeAll(name) == 0 && !m_remove.contains(name) && m_ostree.status().requested.contains(name)) {
         m_remove.append(name);
     }
     change();
@@ -351,7 +390,7 @@ void SystemPackages::chooseRemoval(const QString &name)
 
 void SystemPackages::forget(const QString &name)
 {
-    if (!m_applying) {
+    if (!isWorking()) {
         m_install.removeAll(name);
         m_remove.removeAll(name);
         change();
@@ -360,58 +399,31 @@ void SystemPackages::forget(const QString &name)
 
 void SystemPackages::forgetAll()
 {
-    if (!m_applying) {
+    if (!isWorking()) {
         m_install.clear();
         m_remove.clear();
         change();
     }
 }
 
-QStringList SystemPackages::applyArguments(const QStringList &install, const QStringList &remove)
-{
-    if (install.isEmpty()) {
-        return QStringList{u"uninstall"_s, u"--idempotent"_s, u"--assumeyes"_s} + remove;
-    }
-    QStringList arguments{u"install"_s, u"--idempotent"_s, u"--assumeyes"_s};
-    for (const QString &name : remove) {
-        arguments.append("--uninstall="_L1 + name);
-    }
-    return arguments + install;
-}
-
 void SystemPackages::apply()
 {
-    if (m_applying || (m_install.isEmpty() && m_remove.isEmpty())) {
-        return;
-    }
-    m_applying = true;
-    m_cancelled = false;
-    m_step.clear();
-    change();
-    run(
-        s_ostree,
-        applyArguments(m_install, m_remove),
-        [this](int exitCode, const QByteArray &, const QString &error) {
-            m_applying = false;
-            m_step.clear();
-            if (exitCode == 0) {
-                m_install.clear();
-                m_remove.clear();
-            } else if (!m_cancelled) {
-                Q_EMIT failed(i18nc("@info:status", "The system was not changed: %1", error));
-            }
-            change();
-            readStatus();
-        },
-        true);
+    m_ostree.applyChanges(m_install, m_remove);
+}
+
+void SystemPackages::checkUpdates()
+{
+    m_ostree.checkUpdates();
+}
+
+void SystemPackages::upgrade()
+{
+    m_ostree.upgrade();
 }
 
 void SystemPackages::cancel()
 {
-    if (m_applying) {
-        m_cancelled = true;
-        run(s_ostree, {u"cancel"_s}, [](int, const QByteArray &, const QString &) { });
-    }
+    m_ostree.cancel();
 }
 
 void SystemPackages::restart()

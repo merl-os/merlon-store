@@ -20,10 +20,10 @@ KDE Frameworks 6, straight on top of libflatpak.
   devices and leaving the sandbox are in sight, and everything else that Flatpak knows is under “Advanced”. What you
   change is marked, and can be left as it came. They are kept where `flatpak override` keeps them.
 - **Search**, as you type and without minding accents.
-- **System.** RPM packages, apart from the rest because they work in another way: they change the system. You choose
-  several, they are applied together with `rpm-ostree`, and they are used after restarting. It is only shown where there
-  is `rpm-ostree`. They are updated together with the system, which is up to the Settings of
-  [Merlon](https://github.com/merl-os/merlon-control-panel): the store only announces and installs those of the applications.
+- **Packages.** RPM packages, apart from the rest because they work in another way: they change the system. You choose
+  several, they are applied together with `rpm-ostree`, and they are used after restarting. You can also check for and
+  install updates of the system and its packages from here (as well as from the Settings of
+  [Merlon](https://github.com/merl-os/merlon-control-panel)). It is only shown where there is `rpm-ostree`.
 - **Library.** What is installed, what is being downloaded and what has a new version. A notification says so once a day,
   also with the store closed.
 - **Settings.** Light, dark or system theme, installing for all the accounts, and which sources are used.
@@ -47,7 +47,7 @@ scripts/dev.sh uninstall
 ```sh
 appstore games                        # opens a page directly
 appstore app/org.kde.krita            # or an application
-appstore system/virt-manager          # or a search among the packages of the system
+appstore packages/virt-manager        # or a search among the packages of the system
 xdg-open appstream:org.kde.krita      # from other programs
 ```
 

@@ -26,8 +26,10 @@ packages of the system on the host**: it really changes them.
   - `FlatpakWorker`: everything that is asked of libflatpak. It blocks, so `Library` has two, each in its thread: one for
     the jobs, one after another, and another for the questions, which do not wait for a download.
   - `Library`: installed, updates and jobs, for the interface.
-  - `SystemPackages`: the RPM packages. `rpm-ostree` changes, `dnf repoquery` lists. It has its own `Catalog`, for the names
-    and icons of the packages that are applications.
+  - `Ostree`: everything that is asked of `rpm-ostree` (status, package changes, system updates and watching external
+    transactions), one operation at a time.
+  - `SystemPackages`: the RPM packages (`dnf repoquery` and `rpm -qa`) and updates on top of `Ostree`. It has its own
+    `Catalog`, for the names and icons of the packages that are applications.
   - `Curated`: what comes from the network and is not needed (recommendations and ratings), kept 12 hours.
   - `Permissions`: the metadata of a Flatpak, in words that anybody understands. `PermissionSet` reads it, `Overrides` writes the
     files of `flatpak override`: only what is different from what the application came with, and leaving alone what it does

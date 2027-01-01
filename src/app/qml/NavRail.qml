@@ -52,11 +52,12 @@ Item {
         NavItem {
             Layout.fillWidth: true
             visible: SystemPackages.available
-            glyph: "computer-symbolic"
-            text: i18nc("@title page, packages of the operating system", "System")
-            current: rail.page === "system"
-            count: SystemPackages.toInstall.length + SystemPackages.toRemove.length
-            onClicked: rail.opened("system")
+            glyph: "package-x-generic-symbolic"
+            text: i18nc("@title page", "Packages")
+            current: rail.page === "packages"
+            count: (SystemPackages.toInstall.length + SystemPackages.toRemove.length) || (SystemPackages.update.available ? 1 : 0)
+            busy: SystemPackages.working
+            onClicked: rail.opened("packages")
         }
         Item {
             Layout.fillHeight: true

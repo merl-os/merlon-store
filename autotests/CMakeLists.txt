@@ -3,6 +3,7 @@ ecm_add_tests(
     connectiontest.cpp
     curatedtest.cpp
     librarytest.cpp
+    ostreetest.cpp
     permissionstest.cpp
     systempackagestest.cpp
     LINK_LIBRARIES appstore_core KF6::Archive KF6::I18n Qt6::Test

@@ -28,7 +28,7 @@ Item {
         LinkButton {
             visible: SystemPackages.available
             text: i18nc("@action:button %1 is what is searched", "Search “%1” in the packages of the system", page.query)
-            onClicked: page.opened("system/" + page.query)
+            onClicked: page.opened("packages/" + page.query)
         }
     }
     AppGrid {
