@@ -72,6 +72,19 @@ public:
                     QStringLiteral("1")});
     }
 
+    bool updateRuntime(const QByteArray &marker)
+    {
+        return write(QStringLiteral("runtime/files/manifest"), marker)
+            && run({QStringLiteral("build-export"),
+                    signature(),
+                    home(),
+                    QStringLiteral("--runtime"),
+                    QStringLiteral("--files=files"),
+                    path(),
+                    m_folder + QLatin1String("/runtime"),
+                    QStringLiteral("1")});
+    }
+
     /** Or a new version of it, if it is already there. */
     bool addApp(const QString &id, const QString &name, const QByteArray &version)
     {

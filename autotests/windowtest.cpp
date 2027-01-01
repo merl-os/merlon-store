@@ -219,6 +219,21 @@ private Q_SLOTS:
         QTRY_VERIFY(text(u"Installed (1)"_s));
         QTRY_VERIFY(text(u"Writer"_s));
 
+        // Update from the library: clicking Update moves it out of pending updates into Downloads.
+        QVERIFY(m_repository->addApp(u"org.test.Writer"_s, u"Writer"_s, "2.0"));
+        QVERIFY(m_repository->publish());
+        QTest::qWait(300);
+        click(text(u"Get updates"_s));
+        QTRY_VERIFY(text(u"1 update available"_s));
+        QTRY_VERIFY(text(u"Update"_s));
+        QTest::qWait(100);
+        click(text(u"Update"_s));
+        QVERIFY(!text(u"1 update available"_s));
+        QVERIFY(!text(u"Update"_s));
+        QVERIFY(text(u"Downloads"_s));
+        QTRY_VERIFY(text(u"Updated"_s));
+        QTRY_VERIFY(text(u"Updates"_s));
+
         // Its permissions, changed and as they came.
         const QString overrides = m_folder.filePath(u"user/overrides/org.test.Writer"_s);
         const auto written = [&] {
